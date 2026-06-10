@@ -7,6 +7,7 @@ import ReadingRoom from '@/components/compositions/ReadingRoom';
 import OffsetTitle from '@/components/compositions/OffsetTitle';
 import MetricLead from '@/components/compositions/MetricLead';
 import About from '@/components/compositions/About';
+import Blog from '@/components/compositions/Blog';
 import Cta from '@/components/compositions/Cta';
 import { colors } from '@/lib/theme';
 
@@ -25,6 +26,7 @@ function Composition({ chapter }: { chapter: Chapter }) {
     case 'metric-lead': return <MetricLead chapter={chapter} />;
     case 'video-center': return <VideoCenter chapter={chapter} />;
     case 'about':       return <About chapter={chapter} />;
+    case 'blog':        return <Blog chapter={chapter} />;
     case 'cta':         return <Cta chapter={chapter} />;
   }
 }

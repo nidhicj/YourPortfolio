@@ -39,7 +39,7 @@ export const space = {
 export const layout = {
   activeVw:   85,   // vw — width of the expanded/active panel
                     // increase to shrink the dark book-stack on the right
-  nChapters:   7,
+  nChapters:   8,
   dwell:      0.50, // 0–1 fraction of scroll-per-chapter before transition begins
 } as const;
 

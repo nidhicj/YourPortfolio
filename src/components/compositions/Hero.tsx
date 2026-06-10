@@ -1,5 +1,8 @@
+'use client';
 import type { Chapter } from '@/data/chapters';
-import { fonts, typo, space } from '@/lib/theme';
+import { chapters } from '@/data/chapters';
+import { fonts, typo, space, anim } from '@/lib/theme';
+import { getLenis } from '@/lib/animation';
 import { profile, labels } from '@/data/profile';
 import { BreathText } from '@/components/BreathText';
 import { BreathSpan } from '@/components/BreathSpan';
@@ -8,6 +11,9 @@ import { PhotoHover } from '@/components/PhotoHover';
 import { HeroTile } from '@/components/HeroTile';
 
 export default function Hero({ chapter }: { chapter: Chapter }) {
+  const blogIdx = chapters.findIndex(c => c.id === 'blog');
+  const jumpToBlog = () => getLenis()?.scrollTo(blogIdx * anim.scrollPerChapter);
+
   return (
     <div
       className="content absolute inset-0 grid"
@@ -127,7 +133,7 @@ export default function Hero({ chapter }: { chapter: Chapter }) {
           gap: '16px',
         }}>
 
-          <HeroTile label="Blog" sub="I've got opinions" bg="#14213d" />
+          <HeroTile label="Blog" sub="I've got opinions" bg="#14213d" onClick={jumpToBlog} />
           <HeroTile label="My Work →" sub="Scroll to explore" bg="var(--color-amber)" />
       </div>
 

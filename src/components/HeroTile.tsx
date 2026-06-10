@@ -7,15 +7,17 @@ interface HeroTileProps {
   sub: string;
   bg: string;
   color?: string;
+  onClick?: () => void;
 }
 
-export function HeroTile({ label, sub, bg, color = '#F8F6F2' }: HeroTileProps) {
+export function HeroTile({ label, sub, bg, color = '#F8F6F2', onClick }: HeroTileProps) {
   const [hovered, setHovered] = useState(false);
 
   return (
     <div
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
+      onClick={onClick}
       style={{ perspective: '600px', height: '160px', marginTop: '44px', cursor: 'pointer' }}
     >
       <div style={{

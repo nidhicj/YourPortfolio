@@ -6,12 +6,14 @@ export type Composition =
   | 'video-center'
   | 'metric-lead'
   | 'about'
+  | 'blog'
   | 'cta';
 
 export type PanelBg = 'cream' | 'black' | 'navy';
 
-export interface Stat   { value: string; label: string }
-export interface Link   { label: string; href: string }
+export interface Stat        { value: string; label: string }
+export interface Link        { label: string; href: string }
+export interface BlogArticle { title: string; thumbnail: string; href: string }
 
 export interface Chapter {
   id:          string;
@@ -32,6 +34,8 @@ export interface Chapter {
   video?:      string;  // path to video in public/ e.g. '/lumen-demo.webm'
   experience?: { role: string; company: string; period: string; location: string };
   education?:  { degree: string; school: string; years: string }[];
+  cover?:      string;
+  articles?:   BlogArticle[];
 }
 
 export const chapters: Chapter[] = [
@@ -132,6 +136,33 @@ export const chapters: Chapter[] = [
     education: [
       { degree: 'MSc Information Technology', school: 'University of Stuttgart', years: '2019–2022' },
       { degree: 'BE Electrical Engineering',  school: 'MSRIT Bengaluru',         years: '2013–2017' },
+    ],
+  },
+  {
+    id:          'blog',
+    number:      ' ',
+    name:        'Blog',
+    composition: 'blog',
+    bg:          'cream',
+    title:       'Blog',
+    role:        '',
+    cover:       '/blog_02.jpg',
+    articles: [
+      {
+        title:     'Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod',
+        thumbnail: '/post_01.jpeg',
+        href:      '/blog/lorem-ipsum-one',
+      },
+      {
+        title:     'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi',
+        thumbnail: '/post_02.jpeg',
+        href:      '/blog/lorem-ipsum-two',
+      },
+      {
+        title:     'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum',
+        thumbnail: '/post_03.jpeg',
+        href:      '/blog/lorem-ipsum-three',
+      },
     ],
   },
   {
