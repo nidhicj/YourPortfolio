@@ -84,6 +84,24 @@ export default function Accordion() {
     lenisRef.current = lenis;
     lenis.on('scroll', onScroll);
 
+    // jump to a chapter if ?goto=<id> is in the URL
+    const gotoId = new URLSearchParams(window.location.search).get('goto');
+    if (gotoId) {
+      const gotoIdx = chapters.findIndex(c => c.id === gotoId);
+      if (gotoIdx >= 0) {
+        panelRefs.current.forEach((el, i) => {
+          if (el) gsap.set(el, { width: i === gotoIdx ? `${ACTIVE_VW}vw` : `${COLLAPSED_VW}vw` });
+        });
+        contentEls.forEach((el, i) => {
+          if (el) gsap.set(el, { opacity: i === gotoIdx ? 1 : 0, pointerEvents: i === gotoIdx ? 'auto' : 'none' });
+        });
+        setActiveIdx(gotoIdx);
+        setTopBarChapter(chapters[gotoIdx]);
+        lenis.scrollTo(gotoIdx * SCROLL_PER_CHAPTER, { immediate: true });
+        window.history.replaceState({}, '', '/');
+      }
+    }
+
     return () => {
       lenis.off('scroll', onScroll);
       if (lenisRef.current) destroyLenis(lenisRef.current);
