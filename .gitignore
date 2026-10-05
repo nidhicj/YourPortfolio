@@ -46,3 +46,7 @@ CLAUDE-generalChat.md
 archives
 PREFLIGHT-generalChat.md
 public/WhatsApp Image* 
+
+# Cloudflare local secrets (OPENROUTER_API_KEY for functions/api/chat.js)
+.dev.vars
+.wrangler

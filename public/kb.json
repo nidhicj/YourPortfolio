@@ -1,13 +1,14 @@
 {
-  "version": "1.0",
+  "version": "2.0",
   "meta": {
     "ownerName": "Nidhi Joshi",
-    "headline": "AI/ML Engineer · Robotics & Automation",
+    "headline": "AI/ML Engineer · AI agents & LLM systems · Computer vision & robotics",
+    "location": "Duluth, Georgia, USA",
     "contact": {
       "email": "mailto:joshichi.nidhi@gmail.com",
       "linkedin": "https://www.linkedin.com/in/connect-nidhichijoshi/",
       "github": "https://github.com/nidhicj",
-      "resumePdf": "/resume.pdf"
+      "resumePdf": "/portfolio/resume.pdf"
     }
   },
   "chunks": [
@@ -15,71 +16,113 @@
       "id": "about-summary",
       "title": "About Nidhi",
       "tags": ["about", "bio", "summary", "who"],
-      "keywords": ["who are you", "about", "background", "intro", "summary", "tell me about yourself", "who is nidhi"],
-      "text": "I'm an AI/ML engineer who bridges research and production — building systems that are robust, explainable, and ready to ship. I specialise in computer vision, robotics automation, and RAG-based document intelligence. I'm always looking for systems that need automating so colleagues aren't bogged down by repetitive manual work. AI is an incredible tool for translating human cognitive abilities — pattern recognition, fault detection, classification — into scalable systems."
+      "keywords": ["who are you", "about", "background", "intro", "summary", "who is nidhi", "yourself", "experience", "years"],
+      "text": "Nidhi Joshi is an AI/ML engineer based in Duluth, Georgia, with 5+ years designing, building and deploying machine learning systems for real-world industrial and field environments. Recently her focus has been production LLM services and AI agents: schema-constrained generation with bounded repair loops, multi-provider model routing, per-inference telemetry, and tool-permissioned agent workflows. She starts with the operational problem, not the technology, and works across the full stack, from data and model training through LLM service design, validation and edge/cloud deployment. Her motto: she doesn't ship AI without guardrails."
+    },
+    {
+      "id": "work-independent",
+      "title": "AI/ML Engineer (Independent Consultant), Dec 2024 – present",
+      "tags": ["work", "experience", "current", "freelance", "consultant", "agents", "llm"],
+      "keywords": ["current", "now", "currently", "freelance", "consultant", "independent", "langgraph", "agent", "agents", "llm", "health coach", "n8n", "streamlit", "lead generation", "email marketing", "openrouter", "pydantic", "claude code"],
+      "text": "Since Dec 2024 Nidhi has worked as an independent AI/ML consultant from Duluth, Georgia. Highlights: (1) a five-stage agent runtime for automated technical research built with LangGraph — topic planning, tool-driven source discovery across arXiv, GitHub, Semantic Scholar, Reddit and HuggingFace, relevance validation against a scoring rubric, and report generation, with validation/repair loops, retries and template fallbacks at every stage, deployed as a FastAPI service. (2) An AI-native practice-management platform for independent health coaches, solo-built end to end: she architected its LLM service (Pydantic schema-constrained generation with a bounded repair loop, multi-provider routing via OpenRouter, per-inference telemetry) and designed the tool-permission and verification-gate system governing the coding agent (Claude Code) that builds it. (3) An email-marketing automation system in n8n with Gmail API integration and engagement dashboards. (4) A lead-generation platform in Streamlit using the Google Maps API with enrichment, deduplication, and HubSpot/WhatsApp integration."
+    },
+    {
+      "id": "work-escarda",
+      "title": "AI/ML Engineer at Escarda Technologies (Berlin), Jan 2023 – Sep 2024",
+      "tags": ["work", "experience", "escarda", "yolo", "robotics", "iot", "berlin"],
+      "keywords": ["escarda", "berlin", "germany", "yolov8", "weed", "jetson", "raspberry pi", "iot", "smart checkpot", "agile", "field", "robot", "agriculture"],
+      "text": "At Escarda Technologies in Berlin (Jan 2023 – Sep 2024) Nidhi delivered the core weed detection system for a field robot: 92% detection accuracy and a 40% reduction in chemical (herbicide) use, owning it from algorithm design to optimised edge deployment on NVIDIA Jetson Nano, field-tested in Brandenburg, Germany. Her candid assessment of field performance earned the customer's full commitment — they joined the team on-site. She also led a cross-functional team to ship Smart Checkpot, an IoT plant-health monitor (YOLOv8 on Raspberry Pi plus sensors) used by nursery clients, and introduced Agile delivery and code-quality standards."
+    },
+    {
+      "id": "work-harman",
+      "title": "Software Engineer at Harman International (Stuttgart), Feb 2020 – Sep 2022",
+      "tags": ["work", "experience", "harman", "automotive", "computer vision", "c++"],
+      "keywords": ["harman", "stuttgart", "automotive", "car", "vehicle", "infotainment", "cnn", "c++", "embedded"],
+      "text": "At Harman International in Stuttgart (Feb 2020 – Sep 2022) Nidhi delivered CNN-based computer vision modules for vehicle speed and orientation estimation on a global automotive platform (95% detection accuracy, integrated into in-vehicle infotainment), and cut embedded resource consumption by 25% through C++ optimisation and Python test harnesses."
+    },
+    {
+      "id": "work-dmg-mori",
+      "title": "Application Engineer at DMG Mori (Bangalore), Aug 2017 – Aug 2019",
+      "tags": ["work", "experience", "dmg mori", "robotics", "kuka", "manufacturing"],
+      "keywords": ["dmg mori", "dmg", "kuka", "cnc", "manufacturing", "plc", "industrial", "robot arm", "bangalore", "india"],
+      "text": "At DMG Mori in Bangalore (Aug 2017 – Aug 2019) Nidhi delivered robotic automation for a CNC manufacturing line using Kuka industrial arms, cutting cycle time by 19% and enabling continuous operation. She wrote motion-validation scripts and managed PLC integration and process changeover with minimal production downtime."
     },
     {
       "id": "education",
       "title": "Education",
       "tags": ["education", "degree", "university", "study"],
-      "keywords": ["education", "degree", "university", "studied", "masters", "bachelor", "msc", "be", "stuttgart", "ramaiah"],
-      "text": "M.Sc. in Information Technology from the University of Stuttgart, Germany (2019–2022). B.E. in Electrical & Electronics Engineering from Ramaiah Institute of Technology, Bangalore (2013–2017)."
+      "keywords": ["education", "degree", "university", "studied", "masters", "bachelor", "msc", "stuttgart", "ramaiah", "msrit", "college"],
+      "text": "M.Sc. in Information Technology, University of Stuttgart, Germany (2019–2022). Bachelor of Engineering, Ramaiah Institute of Technology (MSRIT), Bengaluru, India (2013–2017)."
     },
     {
       "id": "skills",
-      "title": "Skills & Tech Stack",
+      "title": "Skills & tech stack",
       "tags": ["skills", "stack", "tools", "languages"],
-      "keywords": ["skills", "tech stack", "tools", "languages", "python", "pytorch", "yolo", "docker", "ros", "langchain", "rag", "n8n", "fastapi", "react"],
-      "text": "Python, PyTorch, TensorFlow, YOLOv8, LangChain, RAG, ROS/ROS2, Docker, C++, n8n, Kuka Robotics, Jetson Nano, FastAPI, React, OpenCV, NumPy. Strong in building production ML pipelines, computer vision systems, IoT integrations, and AI-powered workflow automation."
-    },
-    {
-      "id": "work-escarda",
-      "title": "AI/ML Engineer at Escarda Technologies",
-      "tags": ["work", "experience", "escarda", "yolo", "robotics", "iot"],
-      "keywords": ["escarda", "work experience", "job", "yolov8", "weed detection", "jetson", "raspberry pi", "iot", "agile", "ci cd", "robotics engineer"],
-      "text": "AI/ML Engineer at Escarda Technologies, Berlin, Germany (Jan 2023 – Sep 2024). Led algorithm development for autonomous weed detection achieving 92% accuracy, reducing chemical usage by 40%. Delivered Smart Checkpot — an IoT plant monitor using YOLOv8 + Raspberry Pi. Standardised Agile sprint processes and CI/CD pipelines across the engineering team."
-    },
-    {
-      "id": "project-autodoc",
-      "title": "AutoDoc — Workflow Documentation Platform",
-      "tags": ["project", "chrome extension", "nestjs", "fastapi", "gemini", "ai", "automation"],
-      "keywords": ["autodoc", "chrome extension", "documentation", "workflow", "nestjs", "fastapi", "gemini", "pii", "pdf export", "iframe", "mv3"],
-      "text": "Production-grade workflow documentation platform (Nov 2025 – Feb 2026). A Chrome MV3 extension captures clicks, DOM events, and throttled screenshots — piped through a NestJS backend and FastAPI AI service to auto-generate step-by-step guides with PII redaction, PDF export, and embeddable iframes. Tech: Chrome Extension, NestJS, FastAPI, Gemini AI, Next.js, Docker."
+      "keywords": ["skills", "stack", "tools", "languages", "python", "pytorch", "tensorflow", "opencv", "yolo", "ros", "langgraph", "langchain", "huggingface", "fastapi", "docker", "aws", "gcp", "postgres", "sql", "c++", "framework", "know"],
+      "text": "Languages: Python (5+ years), C++, Bash, SQL. ML & agents: PyTorch, TensorFlow, OpenCV, YOLOv8, ROS2, LangGraph, LangChain, HuggingFace, RAG. Backend & AI infra: FastAPI, Pydantic, SQLAlchemy, PostgreSQL, OpenRouter, NestJS, React/Next.js. Platforms: n8n, Docker, GitHub Actions, AWS, GCP Cloud Run, NVIDIA Jetson, Raspberry Pi. Practices: Agile, CI/CD, test automation, code reviews, mentoring."
     },
     {
       "id": "project-lumen",
-      "title": "Lumen — RAG Document Intelligence",
-      "tags": ["project", "rag", "fastapi", "react", "llm", "google drive", "documents"],
-      "keywords": ["lumen", "rag", "document", "pdf", "chat with documents", "openrouter", "llama", "gemma", "mistral", "google drive", "citations", "retrieval"],
-      "text": "Lumen is a chat-with-your-documents app (Mar 2026 – Present). Drop a PDF, paste a URL, or connect a Google Drive folder — Lumen chunks and retrieves relevant excerpts, then answers questions with inline citations. Runs on free LLMs via OpenRouter with an automatic model fallback chain (Llama → Gemma → Mistral). Tech: FastAPI, React, OpenRouter, RAG, Google Drive API, Vercel, Railway."
+      "title": "Lumen — RAG document intelligence (2026)",
+      "tags": ["project", "rag", "fastapi", "react", "llm", "documents"],
+      "keywords": ["lumen", "rag", "document", "pdf", "chat with documents", "openrouter", "google drive", "citations", "retrieval", "tf idf"],
+      "text": "Lumen is a chat-with-your-documents app with a RAG pipeline built from scratch — no LangChain, no LlamaIndex. Drop a PDF, paste a URL, or connect a Google Drive folder and get cited answers with inline [1][2] source markers. It runs on four free LLMs via OpenRouter with automatic fallback if one fails. Tech: FastAPI, React, OpenRouter, Google Drive API, TF-IDF retrieval. Live demo: https://lumen-frontend-topaz.vercel.app/ — code: https://github.com/nidhicj/lumen_backend"
+    },
+    {
+      "id": "project-autodoc",
+      "title": "AutoDoc — automatic workflow documentation (freelance, 2025)",
+      "tags": ["project", "chrome extension", "nestjs", "fastapi", "gemini", "automation", "freelance"],
+      "keywords": ["autodoc", "chrome extension", "documentation", "workflow", "nestjs", "bullmq", "fastapi", "gemini", "minio", "docker compose", "mv3", "screenshots", "guides"],
+      "text": "AutoDoc records what you do in the browser and generates step-by-step documentation automatically — self-hosted, no subscriptions or per-seat fees. A Chrome MV3 extension captures each meaningful interaction; steps go to a NestJS backend, are queued with BullMQ, and a FastAPI worker calls Gemini to describe each action. Screenshots live in MinIO, and a Next.js dashboard assembles an editable guide (with PII redaction and PDF export). Seven services, one docker-compose up. A freelance project: working demo delivered in three months and running internally today. Code: https://github.com/nidhicj/Auto-Documenter"
     },
     {
       "id": "project-projection-mapper",
-      "title": "Projection Mapper — Real-time Projection Mapping Tool",
+      "title": "Projection Mapper — real-time projection mapping (2025)",
       "tags": ["project", "python", "opencv", "computer vision", "pyside6"],
-      "keywords": ["projection mapper", "projection mapping", "homography", "opencv", "pyside6", "perspective warp", "quad", "surfaces", "video mapping"],
-      "text": "Desktop tool for real-time projection mapping onto physical surfaces (Oct 2025 – Jan 2026). Load images or video, drag four corner handles to warp perspective via live homography, layer multiple surfaces, and save/restore quad configurations as JSON presets. Tech: Python, PySide6, OpenCV, NumPy, Homography."
+      "keywords": ["projection mapper", "projection mapping", "homography", "opencv", "pyside6", "warp", "keystone", "surfaces", "installation", "performance", "art"],
+      "text": "Projection Mapper is a desktop tool for real-time projection mapping, built for live performance and installation art. Warp video feeds, define polygonal surfaces, keystone-correct geometry via live homography, layer multiple surfaces, and save/restore setups as JSON presets. Tech: Python, OpenCV, PySide6, NumPy."
+    },
+    {
+      "id": "project-weed-detection",
+      "title": "Weed Detection — field robot vision (Escarda, 2023–24)",
+      "tags": ["project", "computer vision", "yolo", "robotics", "edge"],
+      "keywords": ["weed detection", "weed", "laser", "field robot", "yolov8", "jetson nano", "brandenburg", "herbicide", "agriculture", "tomato", "accuracy"],
+      "text": "Weed Detection was Nidhi's work at Escarda Technologies, Berlin: a YOLOv8 model running on a Jetson Nano aboard a field robot, reaching 92% detection accuracy and cutting herbicide use by 40%, deployed in Brandenburg, Germany. Her blog post 'From the model to the Stem: Validating a Laser Weeder in a Tomato Field' tells the field-validation story: /blog/from-the-model-to-the-stem"
+    },
+    {
+      "id": "other-projects",
+      "title": "Other ML projects",
+      "tags": ["project", "research", "ml", "deep learning"],
+      "keywords": ["predictive maintenance", "nasa", "c mapss", "lstm", "gru", "turbofan", "fmri", "medical", "3d cnn", "brain", "research"],
+      "text": "Predictive maintenance on NASA C-MAPSS: an LSTM + GRU + CNN hybrid predicting remaining useful life of turbofan engines (6.9% RMSE). Medical imaging: a 3D CNN on fMRI brain data reaching 82.5% accuracy with a reproducible benchmarking framework."
     },
     {
       "id": "work-style",
-      "title": "How I work",
+      "title": "How Nidhi works",
       "tags": ["work-style", "quality", "guardrails", "approach"],
-      "keywords": ["guardrails", "reliable", "production", "quality", "testing", "robust", "how do you work", "approach", "methodology"],
-      "text": "I care about reliability, explainability, and practical delivery. I don't ship AI without guardrails: validation, deterministic fallbacks, monitoring, and clear failure modes. If something is unknown, I say so and route it correctly. I look for systems that need automating and eliminate manual labour."
-    },
-    {
-      "id": "portfolio-site",
-      "title": "This portfolio",
-      "tags": ["portfolio", "website", "threejs", "paperroll"],
-      "keywords": ["portfolio", "website", "site", "3d", "three.js", "how did you build", "paper roll", "scroll", "animation"],
-      "text": "Built with Three.js and GSAP — a scroll-driven 3D paper roll where each work experience scrolls into view like a physical roll of paper. The chatbot runs on a Cloudflare Pages Function backed by a knowledge base. No LLM API calls — deterministic keyword retrieval only."
+      "keywords": ["guardrails", "reliable", "production", "quality", "testing", "robust", "how do you work", "approach", "values", "hallucination"],
+      "text": "Nidhi cares about reliability, explainability and practical delivery. She doesn't ship AI without guardrails: validation, deterministic fallbacks, monitoring and clear failure modes. If something is unknown, she says so and routes it correctly. Her take: ideas are easy; making them work efficiently, at scale, without surprises in production is the real puzzle — and puzzles are her thing. You handle the vision, she handles the execution."
     },
     {
       "id": "availability",
-      "title": "Availability & When to Start",
-      "tags": ["contact", "hire", "available", "open to work", "start date", "notice period"],
-      "keywords": ["available", "availability", "when can you start", "start date", "notice period", "from when", "open to work", "looking for work", "hire", "hiring", "job", "opportunity", "freelance", "contract", "full time", "remote", "relocate", "may", "june", "july", "2026", "immediately", "asap", "soon"],
-      "text": "Nidhi is available immediately — actively looking for the right opportunity right now. There is no notice period. Whether the role starts this week, next month, or in a few months, she can accommodate. She is open to full-time roles, contract work, and freelance engagements. Remote-first is preferred but she is open to discussing hybrid or relocation for the right opportunity. If a specific start date is being asked about — the answer is yes, she can make it work. Best way to discuss details: Email: {email} or LinkedIn: {linkedin}"
+      "title": "Availability & start date",
+      "tags": ["contact", "hire", "available", "open to work", "start date"],
+      "keywords": ["available", "availability", "when can", "start", "start date", "notice period", "open to work", "looking", "hire", "hiring", "job", "role", "opportunity", "freelance", "contract", "full time", "remote", "relocate", "hybrid"],
+      "text": "Nidhi is open to work and can start from {availableFrom}. She is open to full-time roles, contract work and freelance engagements. Remote-first is preferred, and she is open to discussing hybrid or relocation for the right opportunity. To discuss details, email {email} or connect on LinkedIn: {linkedin}"
+    },
+    {
+      "id": "contact",
+      "title": "Contact & links",
+      "tags": ["contact", "links", "resume"],
+      "keywords": ["contact", "email", "reach", "linkedin", "github", "resume", "cv", "talk", "message", "get in touch"],
+      "text": "Email: {email} · LinkedIn: {linkedin} · GitHub: {github} · Resume (PDF): {resumePdf}"
+    },
+    {
+      "id": "portfolio-site",
+      "title": "This portfolio and this chatbot",
+      "tags": ["portfolio", "website", "chatbot"],
+      "keywords": ["portfolio", "website", "site", "how did you build", "built", "chatbot", "bot", "port bot", "nextjs", "gsap", "lenis", "cloudflare"],
+      "text": "This site is built with Next.js 15, TypeScript, GSAP and Lenis: a horizontal accordion of chapters driven by scroll. Port Bot (this chatbot) runs as a Cloudflare Pages Function: it gives a free LLM via OpenRouter this knowledge base as its only source, streams the answer back, and falls back to deterministic keyword retrieval over the same knowledge base when the model is unavailable — guardrails included, naturally."
     }
   ]
 }

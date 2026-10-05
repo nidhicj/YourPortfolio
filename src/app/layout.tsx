@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import { siteMeta } from '@/data/profile';
+import ChatWidget from '@/components/ChatWidget';
 
 export const metadata: Metadata = {
   title:       siteMeta.title,
@@ -19,7 +20,11 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className="antialiased">{children}</body>
+      <body className="antialiased">
+        {children}
+        {/* In the root layout (not page.tsx) so Port Bot is on every page, blog included. */}
+        <ChatWidget />
+      </body>
     </html>
   );
 }
