@@ -32,7 +32,7 @@ The links array in `chapters.ts`:
 links: [
   { label: 'GitHub',   href: 'https://github.com/' },
   { label: 'LinkedIn', href: 'https://linkedin.com/in/' },
-  { label: 'Resume',   href: '/resume.pdf' },
+  { label: 'Resume',   href: '/portfolio/resume.pdf' },
   { label: 'Email',    href: 'mailto:shriramsomeshwar@gmail.com' },
 ]
 ```

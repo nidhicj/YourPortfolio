@@ -11,7 +11,7 @@ export default function Blog({ chapter }: { chapter: Chapter }) {
       {/* Cover photo — edge to edge, no padding, ~35% height */}
       <div style={{ position: 'relative', width: '100%', height: '35%', flexShrink: 0, overflow: 'hidden' }}>
         <Image
-          src={chapter.cover ?? '/blog_02.jpg'}
+          src={chapter.cover ?? 'blogs/blog_02.jpg'}
           alt="Blog cover"
           fill
           style={{ objectFit: 'cover' }}

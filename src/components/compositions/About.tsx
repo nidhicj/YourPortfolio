@@ -33,18 +33,24 @@ export default function About({ chapter }: { chapter: Chapter }) {
           letterSpacing: '-0.04em',
           lineHeight:    0.9,
         }}>
-          {chapter.title.split('\n').map((l, i) => (
-            <span key={i}>{l}{i < chapter.title.split('\n').length - 1 && <br />}</span>
+          {chapter.title.split('\n').map((l, i,arr) => (
+            <span key={i}>
+                {i === arr.length - 1
+                  ? <>{l.slice(0, l.lastIndexOf(' ') + 1)}<span style={{ color: 'var(--color-amber)' }}>{l.slice(l.lastIndexOf(' ') + 1)}</span></>
+                  : l}
+                {i < arr.length - 1 && <br />}
+              </span>
           ))}
         </BreathText>
         {chapter.body && (
           <p style={{
             fontFamily: fonts.satoshi,
-            fontSize:   '17px',
+            fontSize:   '20px',
             lineHeight: 1.72,
-            fontWeight: 300,
+            fontWeight: 500,
             color:      'rgba(0,0,0,0.5)',
             maxWidth:   '560px',
+            textAlign: 'justify',
           }}>
             {chapter.body}
           </p>

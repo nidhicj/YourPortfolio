@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import type { ReactNode } from 'react';
 import './globals.css';
 import { siteMeta } from '@/data/profile';
 import ChatWidget from '@/components/ChatWidget';
@@ -8,16 +9,16 @@ export const metadata: Metadata = {
   description: siteMeta.description,
   icons: {
     icon: [
-      { url: '/favicon.ico',       sizes: 'any' },
-      { url: '/favicon.svg',       type: 'image/svg+xml' },
-      { url: '/favicon-96x96.png', sizes: '96x96', type: 'image/png' },
+      { url: 'portfolio/favicon.ico',       sizes: 'any' },
+      { url: 'portfolio/favicon.svg',       type: 'image/svg+xml' },
+      { url: 'portfolio/favicon-96x96.png', sizes: '96x96', type: 'image/png' },
     ],
-    apple: '/apple-touch-icon.png',
+    apple: 'portfolio/apple-touch-icon.png',
   },
-  manifest: '/site.webmanifest',
+  manifest: 'portfolio/site.webmanifest',
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body className="antialiased">

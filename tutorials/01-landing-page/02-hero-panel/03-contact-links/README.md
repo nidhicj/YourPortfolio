@@ -19,7 +19,7 @@ Small monospaced uppercase text. On hover, each link breathes amber. Clicking na
 links: [
   { label: 'GitHub',   href: 'https://github.com/' },
   { label: 'LinkedIn', href: 'https://linkedin.com/in/' },
-  { label: 'Resume',   href: '/resume.pdf' },
+  { label: 'Resume',   href: '/portfolio/resume.pdf' },
   { label: 'Email',    href: 'mailto:shriramsomeshwar@gmail.com' },
 ],
 ```
@@ -95,7 +95,7 @@ The Hero maps over the `links` array:
 
 ## Edge cases
 
-**`href: '/resume.pdf'`** — this is a relative path. It looks for a file at `public/resume.pdf`. If that file doesn't exist, the link will 404. Add your actual PDF to `public/` and it will work.
+**`href: '/portfolio/resume.pdf'`** — this is a relative path. It looks for a file at `public/portfolio/resume.pdf`. If that file doesn't exist, the link will 404. Add your actual PDF to `public/` and it will work.
 
 **`href: 'mailto:...'`** — opens the user's default email client. It doesn't send an email from the site. Just a standard HTML mailto link.
 

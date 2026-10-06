@@ -11,7 +11,9 @@
   "dependencies": {
     "@fontsource/jetbrains-mono": "^5.2.8",
     "@studio-freight/lenis": "^1.0.42",
+    "gray-matter": "^4.0.3",
     "gsap": "^3.15.0",
+    "marked": "^18.0.5",
     "next": "15.5.19",
     "react": "19.1.0",
     "react-dom": "19.1.0"
