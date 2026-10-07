@@ -1,36 +1,69 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# nidhijoshi.dev
 
-## Getting Started
+Personal portfolio of Nidhi Joshi, AI/ML Engineer. It's a scroll-driven, chapter-based site with a built-in chat assistant that answers questions about my work.
 
-First, run the development server:
+**Live:** [nidhijoshi.dev](https://nidhijoshi.dev)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## What it does
+
+- **Chapter-based storytelling**: each project (Lumen, AutoDoc, Projection Mapper, Weed Detection) is one full-screen "chapter" with its own layout. GSAP and Lenis drive the animation and smooth scrolling.
+- **Data-driven content**: chapters are plain TypeScript objects in `src/data/chapters/`. To reorder or add a chapter, edit the array in `src/data/chapters.ts`; no layout code needs to change.
+- **Markdown blog**: posts in `content/posts/*.md` (front matter parsed with `gray-matter`, rendered with `marked`) are pre-rendered to `/blog/<slug>`.
+- **Portfolio chat assistant**: a streaming chat widget backed by a Cloudflare Pages Function:
+  - It answers with a free OpenRouter model, grounded in a curated knowledge base (`public/kb.json`).
+  - If the model's quota runs out or the model is down, it falls back to keyword retrieval over the same knowledge base, so visitors still get a correct answer.
+  - Per-IP rate limits and input-length caps protect the free quota.
+
+## Tech stack
+
+| Layer | Tools |
+|---|---|
+| Frontend | Next.js 15 (static export), React 19, TypeScript, Tailwind CSS 4 |
+| Motion | GSAP, Lenis |
+| Content | Markdown + gray-matter + marked |
+| Chat backend | Cloudflare Pages Functions, OpenRouter API, JSON knowledge base |
+| Hosting | Cloudflare Pages |
+
+## How it works
+
+```mermaid
+flowchart LR
+    V[Visitor] -->|static pages| CF[Cloudflare Pages<br/>Next.js static export]
+    V -->|POST /api/chat| FN[Pages Function<br/>functions/api/chat.js]
+    FN -->|rate limit + prompt| OR[OpenRouter<br/>free LLM]
+    FN -->|fallback| KB[(public/kb.json<br/>keyword retrieval)]
+    OR -->|streamed text| V
+    KB -->|answer| V
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`public/_routes.json` sends only `/api/*` to the function; everything else is served as free static files. The response header `X-Chat-Source` tells you who answered (`llm` or `kb`).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Getting started
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm install
+npm run dev            # http://localhost:3000
+npm run build          # static export to out/
+node --test "server/**/*.test.js"   # chat backend unit tests
+```
 
-## Learn More
+The chat function needs `OPENROUTER_API_KEY`:
+- **Production**: set it in the Cloudflare Pages project's settings.
+- **Local development**: set it in `.dev.vars` (gitignored).
+- **Without it**: the assistant uses the knowledge-base fallback.
 
-To learn more about Next.js, take a look at the following resources:
+## Project structure
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+src/
+  app/                 Next.js routes (home page, /blog/[slug])
+  components/          Panels, chat widget, animated text
+    compositions/      One layout per chapter type (hero, bilateral, blog, ...)
+  data/chapters/       Content for each chapter
+  hooks/, lib/         Animation and theme helpers
+content/posts/         Blog posts (Markdown)
+functions/api/chat.js  Cloudflare Pages Function for the chat assistant
+server/chat/           Prompt building, OpenRouter streaming, KB retrieval (+ tests)
+public/kb.json         Knowledge base the assistant answers from
+tutorials/             Step-by-step walkthrough of how this codebase is built
+```
