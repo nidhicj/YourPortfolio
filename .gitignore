@@ -52,3 +52,5 @@ public/blog_03.jpg
 # Cloudflare local secrets (OPENROUTER_API_KEY for functions/api/chat.js)
 .dev.vars
 .wrangler
+.claude
+.agents

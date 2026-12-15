@@ -9,7 +9,10 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@fontsource/im-fell-english": "^5.3.1",
+    "@fontsource/im-fell-english-sc": "^5.3.1",
     "@fontsource/jetbrains-mono": "^5.2.8",
+    "@fontsource/libre-caslon-text": "^5.3.1",
     "@studio-freight/lenis": "^1.0.42",
     "gray-matter": "^4.0.3",
     "gsap": "^3.15.0",
