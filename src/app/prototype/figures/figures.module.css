@@ -1,0 +1,29 @@
+/* The engine reads these five --hairline-* colours and nothing else. They come
+   from the board a figure sits on, so one drawing works on espresso and on paper.
+   --hairline-plate, the fill, is set in Hairline.tsx because it needs the gradient's id. */
+.figure {
+  --hairline-hi: var(--line-hi);
+  --hairline-edge: var(--line-edge);
+  --hairline-mid: var(--line-mid);
+  --hairline-lo: var(--line-lo);
+  --hairline-stroke: 1.6;
+  width: 100%;
+  max-width: 540px;
+}
+.read {
+  min-height: 24px; /* keeps its line when there is nothing to say */
+  margin-block: -8px 8px;
+  color: var(--fg);
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+/* The claim dots on the tray say the same as the run log, so they share its colours */
+.figure :global(.dot.passed) { fill: var(--passed); }
+.figure :global(.dot.partial) { fill: var(--partial); }
+/* One highlight per drawing, so let it carry */
+.figure :global(.hi) { stroke-width: 2.6; }
+/* Holds only the gradient. Not display: none, which stops some browsers painting from it */
+.defs { position: absolute; width: 0; height: 0; }
+.defs stop:first-child { stop-color: var(--plate-top); }
+.defs stop:last-child { stop-color: var(--plate-foot); }

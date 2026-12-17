@@ -1,0 +1,45 @@
+/* --pull is 0 to 1: how far the next board has come across. The pages finish
+   moving in the first third of that, before the board covers the drawing. */
+.scene {
+  --pull: 0;
+  --p: min(1, var(--pull) * 2.8);
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.scene path {
+  fill: var(--bg);
+  stroke: var(--fg);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.scene .faint { fill: none; stroke-opacity: 0.35; }
+.solid path:nth-child(1) { fill: color-mix(in srgb, var(--tone) 80%, black); }
+.solid path:nth-child(2) { fill: var(--tone); }
+.solid path:nth-child(3) { fill: color-mix(in srgb, var(--tone) 84%, white); }
+.scene .accent { fill: none; stroke: #fff; stroke-width: 2.5; }
+.scene .tick { fill: none; stroke: #fff; stroke-width: 5; }
+.scene .sheet { fill: var(--paper); stroke-width: 1; }
+
+/* The same paper and red pen as the source cards beside it */
+.scene .page path { fill: var(--paper); stroke: var(--ink); stroke-width: 1; }
+.scene .page .text { fill: none; stroke-opacity: 0.5; stroke-width: 1.5; }
+.scene .page .quote { fill: none; stroke: var(--red); stroke-width: 5; opacity: clamp(0, (var(--p) - var(--at)) * 400, 1); }
+
+.pages { transform: translate(calc(var(--p) * var(--move-x)), calc(var(--p) * var(--move-y))); }
+/* A page exists from the writer to the person; both swaps happen out of sight */
+.pages .page { opacity: min(clamp(0, (var(--p) - var(--in)) * 400, 1), clamp(0, (var(--out) - var(--p)) * 400, 1)); }
+.rejected { transform: translate(calc(var(--p) * var(--drop-x)), calc(var(--p) * var(--drop-y))); }
+
+.labels text { fill: var(--fg); font: 500 18px/1 var(--font-body); text-anchor: middle; }
+.labels .aside { text-anchor: start; }
+.labels path { stroke-opacity: 0.5; }
+
+@media (prefers-reduced-motion: reduce) { .scene { --p: 0; } }
+@media (max-width: 900px) {
+  .scene path { stroke-width: 1; }
+  .labels { display: none; }
+}

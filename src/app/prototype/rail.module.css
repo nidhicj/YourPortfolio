@@ -1,0 +1,168 @@
+/* PROTOTYPE: rough library palette so the motion can be judged in context. */
+
+.rail {
+  --spine: 56px;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  /* The five swatches from the reference */
+  --umber: #563727;
+  --espresso: #372c2e;
+  --paper: #ffffff;
+  --gold: #de9e48;
+  --bronze: #7a431d;
+  --ink: var(--espresso);
+  --night: #241b1d;      /* a step below espresso, for the board you are on */
+  --muted-ink: #6d5c58;
+  --rule: #ebe3dd;
+  /* One meaning per colour. These are the versions that read on a dark wall */
+  --mark: var(--gold);   /* evidence, like a highlighter pen */
+  --passed: var(--gold);
+  --partial: #b9713a;
+  --working: #cbbab0;
+  /* The line figures: four strokes, and the two ends of the gradient that fills them */
+  --line-hi: #f0b864;
+  --line-edge: #e3d2c6;
+  --line-mid: #a98c7c;
+  --line-lo: #7d6154;
+  --plate-top: #6b4430;
+  --plate-foot: #33282a;
+  background: var(--espresso);
+  font-family: var(--font-body);
+  overscroll-behavior: none; /* stops a sideways swipe from triggering browser Back */
+}
+.rail[data-dragging] { cursor: grabbing; user-select: none; }
+.rail[data-dragging] * { cursor: grabbing; }
+
+.board {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(100vw - (var(--count) - 1) * var(--spine));
+  display: flex;
+  background: var(--wall, var(--bg));
+  color: var(--fg);
+  will-change: transform;
+}
+/* The cast shadow is what makes a board read as sitting above the last one. */
+.board + .board { box-shadow: -18px 0 40px rgb(20 12 10 / 0.38), -1px 0 0 rgb(20 12 10 / 0.5); }
+
+/* --bg is the flat colour that mixes are made from; --wall is what you see.
+   Every gradient stays inside one brown, so it reads as light, not as decoration. */
+.intro.board {
+  --bg: var(--espresso); --fg: #fff;
+  --wall: linear-gradient(125deg, #30272a 0%, var(--espresso) 45%, #4a342b 100%);
+}
+.work {
+  --bg: #30272a; --fg: #fff;
+  --wall: linear-gradient(160deg, #3d3031 0%, #2c2325 100%);
+  --spine-bg: linear-gradient(180deg, #e9b568 0%, var(--gold) 45%, #bd7f36 100%); --spine-fg: var(--ink);
+}
+.blog {
+  --bg: #4a3128; --fg: #fff;
+  --wall: linear-gradient(150deg, var(--umber) 0%, #3b2c2a 100%);
+  --spine-bg: linear-gradient(180deg, #945526 0%, var(--bronze) 45%, #5c3217 100%);
+}
+.contact {
+  --bg: #4a3128; --fg: #fff;
+  --wall: linear-gradient(115deg, #5f3a26 0%, #46302a 48%, #2e2426 100%);
+  --spine-bg: linear-gradient(180deg, #6a4532 0%, var(--umber) 45%, #402a20 100%);
+}
+
+.spine {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 var(--spine);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-right: 1px solid color-mix(in srgb, var(--fg) 16%, transparent);
+  background: var(--spine-bg, var(--bg));
+  color: var(--spine-fg, inherit);
+  font: inherit;
+  cursor: grab;
+  touch-action: none; /* we handle every gesture that starts on a spine */
+  user-select: none;
+}
+.board:first-child .spine { cursor: pointer; }
+/* Darkest is where you are; the others wear their board's metal */
+.spine[aria-current] { background: var(--night); color: #fff; }
+.board[data-next] .grip { opacity: 1; }
+.spine { transition: background-color 0.4s, color 0.4s; }
+.spine:focus-visible { outline: 2px solid currentColor; outline-offset: -5px; }
+.spineLabel { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 15px; font-weight: 500; }
+
+.grip {
+  position: absolute;
+  bottom: 28px;
+  width: 8px;
+  height: 36px;
+  border-inline: 2px solid currentColor;
+  opacity: 0.45;
+  transition: opacity 0.2s;
+}
+.spine:hover .grip { opacity: 1; }
+
+.scroller {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y; /* browser scrolls vertically, we take horizontal */
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--fg) 35%, transparent) transparent;
+}
+.inner { position: relative; isolation: isolate; min-height: 100%; padding: clamp(28px, 6vw, 88px); padding-bottom: 120px; }
+.inner h1, .inner h2 { font-family: var(--font-head); font-weight: 400; line-height: 1.12; letter-spacing: -0.02em; }
+.inner h2 { font-size: clamp(40px, 5vw, 76px); margin-bottom: 0.7em; }
+
+.work { --work-pad: clamp(28px, 4vw, 56px); }
+.work .inner { padding-block: var(--work-pad); }
+.intro.board .inner, .contact .inner { padding-block: 48px 96px; }
+/* Panels differ in height; without this the columns shift when the scrollbar appears */
+.work .scroller { scrollbar-gutter: stable; }
+
+.shade { position: absolute; inset: 0; z-index: 1; background: #000; opacity: 0; pointer-events: none; }
+
+.hint {
+  position: absolute;
+  z-index: 10;
+  top: 50%;
+  margin: 0;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: var(--gold); /* shows on the wall and on white paper */
+  color: var(--ink);
+  box-shadow: 0 4px 16px rgb(20 12 10 / 0.25);
+  font-size: 15px;
+  font-weight: 500;
+  opacity: 0;
+  transform: translateX(10px);
+  transition: opacity 0.3s, transform 0.3s;
+  pointer-events: none;
+}
+.hint[data-show='true'] { opacity: 1; transform: none; }
+
+.modes {
+  position: absolute;
+  z-index: 10;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  width: max-content;
+  padding: 4px;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 10px;
+  background: var(--night);
+  color: #fff;
+  font-size: 13px;
+}
+.modes[hidden] { display: none; }
+.modes legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.modes button { border: 0; border-radius: 6px; padding: 9px 14px; background: none; color: inherit; font: inherit; cursor: pointer; }
+.modes button[aria-pressed='true'] { background: #fff; color: var(--ink); }
+.modes button:focus-visible { outline: 2px solid var(--gold); outline-offset: -4px; }
+
+@media (max-width: 640px) { .rail { --spine: 30px; } }
+@media (prefers-reduced-motion: reduce) { .hint, .grip, .spine { transition: none; } }
