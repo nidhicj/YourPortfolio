@@ -98,4 +98,4 @@ export const PROJECTS: Project[] = [
 ];
 
 export const project = (id: ProjectId) => PROJECTS.find(p => p.id === id)!;
-export const projectHref = (id: ProjectId) => `/prototype/work/${id}`;
+export const projectHref = (id: ProjectId) => `/work/${id}`;

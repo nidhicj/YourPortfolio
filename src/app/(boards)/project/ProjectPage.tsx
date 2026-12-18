@@ -55,7 +55,7 @@ export function ProjectPage({ id }: { id: ProjectId }) {
   return (
     <div ref={page} className={s.page} tabIndex={-1} onScroll={mark}>
       <header className={s.head}>
-        <Link href="/prototype" onClick={() => openBoard(BOARD.work)}>Work / {p.name}</Link>
+        <Link href="/" onClick={() => openBoard(BOARD.work)}>Work / {p.name}</Link>
         <div className={s.toggle} role="group" aria-label="How much to show">
           <button type="button" aria-pressed={!full} onClick={() => choose(false)}>Short</button>
           <button type="button" aria-pressed={full} onClick={() => choose(true)}>Full</button>
@@ -91,7 +91,7 @@ export function ProjectPage({ id }: { id: ProjectId }) {
       )}
 
       <footer className={s.foot}>
-        <Link href="/prototype" onClick={() => startLetter({ kind: 3, text: `something like ${p.name}` })}>
+        <Link href="/" onClick={() => startLetter({ kind: 3, text: `something like ${p.name}` })}>
           Ask me about {p.name}<small>Starts a letter for you</small>
         </Link>
         <Link href={projectHref(next.id)}>Next: {next.name}<small>{next.does}</small></Link>

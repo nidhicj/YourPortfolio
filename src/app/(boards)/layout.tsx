@@ -9,7 +9,7 @@ const ui = Hanken_Grotesk({ subsets: ['latin'], variable: '--font-ui' });
 export const metadata: Metadata = {
   title: 'Nidhi Joshi, AI engineer',
   description: 'I build AI agents and automations.',
-  robots: { index: false, follow: false }, // still a prototype
+  robots: { index: false, follow: false }, // not launched yet: remove this line when the redesign is deployed
 };
 
 // The rail is drawn here and not in page.tsx, so it survives a move to a
