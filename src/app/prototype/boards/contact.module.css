@@ -1,0 +1,43 @@
+/* The board's padding is undone, so the canvas reaches every edge of it */
+.stage { position: relative; flex: 1; min-width: 0; min-height: 560px; margin: -72px -56px; overflow: hidden; container-type: inline-size; }
+.stage[data-phase='carry'] { touch-action: none; } /* a finger holding the letter must not scroll the board */
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.stage :is(a, button):focus-visible { outline: 2px solid var(--live); outline-offset: 3px; border-radius: 4px; }
+.stage button { border: 0; font: inherit; cursor: pointer; }
+.stage a { color: var(--live); text-underline-offset: 3px; }
+
+/* The letter. Sending it shrinks it to the size of the envelope the crew carries. */
+.note { position: absolute; left: max(56px, calc(50% - 560px)); top: 50%; width: min(25rem, calc(100% - 40px)); padding: 26px 28px 24px; border-radius: 4px; background: var(--paper); box-shadow: 0 1px 2px rgb(29 37 35 / 0.12), 0 16px 32px -12px rgb(29 37 35 / 0.2); transform: translateY(-53%); transition: transform 0.5s cubic-bezier(0.5, 0, 0.8, 0.4), opacity 0.2s 0.34s; }
+.note[data-gone] { transform: translateY(-53%) scale(0.16); opacity: 0; pointer-events: none; }
+.lines { font-size: var(--text-l); line-height: 1.75; }
+.pick { padding: 1px 8px; border-radius: 4px; background: var(--live-tint); color: var(--live); font-weight: 500; }
+.pick:hover { background: #c5dcd3; }
+.note input { display: block; width: 100%; padding: 2px 0; border: 0; border-bottom: 2px solid #a9c3b8; border-radius: 0; background: none; color: inherit; font: inherit; }
+.note input::placeholder { color: var(--soft); opacity: 0.75; }
+.note input:focus { outline: 0; border-color: var(--live); }
+.go { margin-top: 20px; padding: 9px 16px; border-radius: 7px; background: var(--ink); color: #fff; font-weight: 500; transition: background-color 0.2s; }
+.go:hover { background: var(--live); }
+
+.tell { position: absolute; left: max(56px, calc(50% - 560px)); top: 30%; width: 23rem; max-width: calc(100% - 40px); opacity: 0; transition: opacity 0.4s; pointer-events: none; }
+.tell[data-on] { opacity: 1; pointer-events: auto; }
+.tell h3 { font-size: var(--text-xl); font-weight: 500; line-height: 1.2; }
+.tell p { margin-top: 6px; color: var(--soft); }
+.after { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.after button { padding: 0; background: none; color: var(--live); text-decoration: underline; text-underline-offset: 3px; }
+
+.links { position: absolute; left: max(56px, calc(50% - 560px)); bottom: 20px; display: flex; flex-wrap: wrap; gap: 4px 20px; padding: 0; list-style: none; font-size: var(--text-s); }
+.links li { display: flex; gap: 8px; }
+.links button { padding: 0; background: none; color: var(--soft); }
+.links button:hover { color: var(--live); }
+
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@container (max-width: 859px) {
+  .note { left: 20px; top: 16px; padding: 18px 20px; transform: none; }
+  .note[data-gone] { transform: scale(0.16); }
+  .lines { font-size: var(--text); }
+  .tell { left: 20px; top: 20px; }
+  .links { left: 20px; right: 20px; bottom: 12px; }
+}
+@media (max-width: 640px) { .stage { min-height: 640px; margin: -32px -18px -72px; } }
+@media (prefers-reduced-motion: reduce) { .note, .tell, .go { transition: none; } }

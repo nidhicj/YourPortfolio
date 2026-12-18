@@ -45,3 +45,6 @@ next-env.d.ts
 CLAUDE-generalChat.md
 archives
 PREFLIGHT-generalChat.md
+.claude
+.agents
+.dev.vars

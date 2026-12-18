@@ -1,0 +1,58 @@
+/* A project page lies over the rail and scrolls on its own */
+.page { position: fixed; inset: 0; z-index: 20; overflow: hidden auto; overscroll-behavior: contain; background: var(--paper); scrollbar-width: thin; }
+.page:focus { outline: none; }
+.page :is(a, button):focus-visible { outline: 2px solid var(--live); outline-offset: 3px; border-radius: 4px; }
+.page button { border: 0; border-radius: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.page h1 { font-size: var(--text-xl); font-weight: 500; line-height: 1.2; }
+.page h2 { font-size: var(--text); font-weight: 600; }
+.page a { color: var(--live); text-underline-offset: 3px; }
+
+.head { position: sticky; top: 0; z-index: 3; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 48px; background: var(--paper); }
+.head > a { color: var(--soft); text-decoration: none; }
+.head > a:hover { color: var(--ink); }
+.toggle { display: flex; padding: 3px; border-radius: 8px; background: var(--wall-3); font-size: var(--text-s); }
+.toggle button { padding: 3px 14px; border-radius: 6px; color: var(--soft); }
+.toggle button[aria-pressed='true'] { background: var(--paper); color: var(--ink); box-shadow: 0 0 0 1px var(--line); }
+
+.exhibit { position: relative; height: min(54dvh, 470px); min-height: 340px; margin: 0 48px; border-radius: 8px; overflow: hidden; background: var(--ground); color: var(--on); view-transition-name: exhibit; }
+
+.summary { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 2fr); gap: 18px 56px; padding: 22px 48px 30px; }
+.summary p { margin-top: 4px; color: var(--soft); }
+.stack { font-size: var(--text-s); }
+.points { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px 32px; align-content: start; }
+
+.chapters { display: grid; grid-template-columns: 11rem minmax(0, 36rem) minmax(0, 15rem); gap: 34px 44px; max-width: 1180px; padding: 14px 48px 60px; scroll-margin-top: 64px; }
+.index { position: sticky; top: 76px; align-self: start; display: grid; gap: 4px; font-size: var(--text-s); }
+/* The rule down the side marks where you are; it is the only line on the page */
+.index button { padding: 2px 0 2px 12px; border-left: 2px solid var(--line); color: var(--soft); }
+.index button[data-now] { border-left-color: var(--live); color: var(--ink); }
+.block { grid-column: 2; scroll-margin-top: 80px; }
+.wide { grid-column: 2 / 4; scroll-margin-top: 80px; }
+.block p, .wide > p { margin-top: 3px; color: var(--soft); }
+.aside { grid-column: 3; align-self: start; color: var(--soft); font-size: var(--text-s); }
+.gap { margin-top: 10px; }
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+.nums { display: flex; flex-wrap: wrap; gap: 10px 36px; margin-top: 8px; }
+.nums div { display: flex; flex-direction: column-reverse; }
+.nums dd { font-size: var(--text-xl); font-weight: 500; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.nums dt { color: var(--soft); font-size: var(--text-s); }
+
+.models { display: grid; gap: 8px; margin-top: 10px; }
+.models button { display: flex; justify-content: space-between; padding: 11px 15px; border-radius: 7px; background: var(--wall-2); }
+.models button[data-use] { background: var(--live-tint); font-weight: 500; }
+.models button[data-off] { color: var(--soft); text-decoration: line-through; }
+.models p:empty { display: none; }
+
+.foot { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 48px 40px; }
+.foot a { padding: 18px 20px; border-radius: 8px; background: var(--wall-2); color: var(--ink); text-decoration: none; transition: background-color 0.2s; }
+.foot a:hover { background: var(--live-tint); }
+.foot small { display: block; color: var(--soft); font-size: var(--text-s); }
+
+@media (max-width: 860px) {
+  .head, .summary, .chapters, .foot { padding-left: 20px; padding-right: 20px; }
+  .exhibit { height: auto; min-height: 400px; margin: 0 20px; }
+  .summary, .chapters, .foot, .duo { grid-template-columns: minmax(0, 1fr); }
+  .index { display: none; }
+  .block, .wide, .aside { grid-column: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .foot a { transition: none; } }

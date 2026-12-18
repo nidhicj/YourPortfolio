@@ -1,0 +1,52 @@
+.sheetTitle { color: var(--ink); font-size: var(--text); font-weight: 500; line-height: 1.3; }
+
+/* ── Research agent: 14 claims, checked one after another ── */
+.claims, .week { display: flex; flex-direction: column; gap: 20px; height: 100%; padding: 28px; }
+.grid { flex: 1; min-height: 0; display: grid; grid-template: repeat(2, minmax(0, 1fr)) / repeat(7, minmax(0, 1fr)); gap: 8px; }
+.claim { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 12px 10px; border-radius: 4px; background: var(--wall-2); }
+.claim i { height: 3px; border-radius: 2px; background: #bcc6c1; }
+.claim i:nth-child(2) { width: 82%; }
+.claim i:nth-child(3) { width: 56%; }
+.claims svg { fill: none; stroke: var(--soft); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.claim svg { position: absolute; right: 8px; bottom: 8px; width: 24px; height: 24px; animation: settle 0.3s var(--ease) calc(0.3s + var(--i) * 0.08s) backwards; }
+.claim[data-verdict='matched'] { background: var(--live-tint); }
+.claims [data-verdict='matched'] svg { stroke: var(--live); }
+.claim[data-verdict='unchecked'] { background: none; box-shadow: inset 0 0 0 1px var(--line); }
+.legend { display: flex; flex-wrap: wrap; gap: 2px 20px; list-style: none; color: var(--soft); font-size: var(--text-s); }
+.legend li { display: flex; align-items: center; gap: 6px; }
+.legend svg { width: 16px; height: 16px; }
+.legend strong { color: var(--ink); font-weight: 600; }
+@keyframes settle { from { opacity: 0; transform: scale(0.6); } }
+
+/* ── Check-in agent: the late reply ── */
+.days { container-type: inline-size; flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.day { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; border-radius: 4px; background: var(--wall-2); }
+.day:first-child { z-index: 1; }
+.day b { color: var(--soft); font-size: var(--text-s); font-weight: 400; }
+.day svg { width: min(52px, 64%); fill: var(--paper); stroke: var(--soft); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+.sent { animation: post 0.4s var(--ease) calc(0.15s + var(--i) * 0.18s) backwards; }
+.day .reply { animation: post 0.4s var(--ease) calc(0.35s + var(--i) * 0.18s) backwards; }
+/* 3 column steps = Thursday. It lands there, waits long enough to be read, then goes home. */
+.day .late { fill: var(--live-tint); stroke: var(--live); animation: late 2.4s 1.2s both; }
+.weekNote { color: var(--soft); font-size: var(--text-s); }
+@keyframes post { from { opacity: 0; transform: translateY(8px); } }
+@keyframes late {
+  0% { opacity: 0; transform: translate(calc(3 * (100cqw + 12px) / 5), 26px); animation-timing-function: var(--ease); }
+  18%, 46% { opacity: 1; transform: translate(calc(3 * (100cqw + 12px) / 5), 14px); animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1); }
+  100% { opacity: 1; transform: none; }
+}
+
+@media (max-width: 640px) {
+  .claims, .week { gap: 8px; padding: 12px; }
+  .sheetTitle { font-size: var(--text-s); }
+  .grid { gap: 4px; }
+  .claims .sheetTitle, .claim i { display: none; } /* too small to read; the marks and the legend carry it */
+  .claim { padding: 0; }
+  .claim svg { inset: 0; margin: auto; width: 16px; height: 16px; }
+  .legend { font-size: 14px; line-height: 1.4; gap: 0 10px; }
+  .legend span { white-space: nowrap; }
+  .weekNote { display: none; }
+  .days { gap: 4px; }
+  .day b { font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .claims svg, .week svg { animation: none !important; } }

@@ -1,36 +1,42 @@
-/* PROTOTYPE: rough library palette so the motion can be judged in context. */
+/* Quiet on purpose: near-white walls, one ink, one green for what is live or
+   selected. Four text sizes and no others. The work is the only loud thing. */
+
+/* The stage holds the rail and, above it, a project page when one is open.
+   The colours and sizes live here so that both can use them. */
+.stage {
+  --ink: #1d2523;
+  --soft: #59645f;        /* everything that is not the point of the sentence */
+  --wall-1: #f8f9f8;
+  --wall-2: #f1f4f2;
+  --wall-3: #eaeeeb;
+  --wall-4: #e2e8e4;
+  --paper: #ffffff;
+  --line: #d5dcd8;
+  --live: #1f6256;
+  --live-tint: #d9e8e2;
+  --text-s: 15px;
+  --text: 17px;
+  --text-l: 20px;
+  --text-xl: 26px;
+  --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
+  font-family: var(--font-ui), sans-serif;
+  font-size: var(--text);
+  line-height: 1.6;
+  color: var(--ink);
+}
 
 .rail {
-  --spine: 56px;
+  --spine: 52px;
   position: fixed;
   inset: 0;
   overflow: hidden;
-  /* The five swatches from the reference */
-  --umber: #563727;
-  --espresso: #372c2e;
-  --paper: #ffffff;
-  --gold: #de9e48;
-  --bronze: #7a431d;
-  --ink: var(--espresso);
-  --night: #241b1d;      /* a step below espresso, for the board you are on */
-  --muted-ink: #6d5c58;
-  --rule: #ebe3dd;
-  /* One meaning per colour. These are the versions that read on a dark wall */
-  --mark: var(--gold);   /* evidence, like a highlighter pen */
-  --passed: var(--gold);
-  --partial: #b9713a;
-  --working: #cbbab0;
-  /* The line figures: four strokes, and the two ends of the gradient that fills them */
-  --line-hi: #f0b864;
-  --line-edge: #e3d2c6;
-  --line-mid: #a98c7c;
-  --line-lo: #7d6154;
-  --plate-top: #6b4430;
-  --plate-foot: #33282a;
-  background: var(--espresso);
-  font-family: var(--font-body);
+  background: var(--wall-1);
+  font-family: var(--font-ui), sans-serif;
+  font-size: var(--text);
+  line-height: 1.6;
   overscroll-behavior: none; /* stops a sideways swipe from triggering browser Back */
 }
+
 .rail[data-dragging] { cursor: grabbing; user-select: none; }
 .rail[data-dragging] * { cursor: grabbing; }
 
@@ -43,30 +49,15 @@
   color: var(--fg);
   will-change: transform;
 }
-/* The cast shadow is what makes a board read as sitting above the last one. */
-.board + .board { box-shadow: -18px 0 40px rgb(20 12 10 / 0.38), -1px 0 0 rgb(20 12 10 / 0.5); }
+/* A light shadow is enough to say that one board sits above the last */
+.board + .board { box-shadow: -10px 0 30px rgb(29 37 35 / 0.07), -1px 0 0 var(--line); }
 
-/* --bg is the flat colour that mixes are made from; --wall is what you see.
-   Every gradient stays inside one brown, so it reads as light, not as decoration. */
-.intro.board {
-  --bg: var(--espresso); --fg: #fff;
-  --wall: linear-gradient(125deg, #30272a 0%, var(--espresso) 45%, #4a342b 100%);
-}
-.work {
-  --bg: #30272a; --fg: #fff;
-  --wall: linear-gradient(160deg, #3d3031 0%, #2c2325 100%);
-  --spine-bg: linear-gradient(180deg, #e9b568 0%, var(--gold) 45%, #bd7f36 100%); --spine-fg: var(--ink);
-}
-.blog {
-  --bg: #4a3128; --fg: #fff;
-  --wall: linear-gradient(150deg, var(--umber) 0%, #3b2c2a 100%);
-  --spine-bg: linear-gradient(180deg, #945526 0%, var(--bronze) 45%, #5c3217 100%);
-}
-.contact {
-  --bg: #4a3128; --fg: #fff;
-  --wall: linear-gradient(115deg, #5f3a26 0%, #46302a 48%, #2e2426 100%);
-  --spine-bg: linear-gradient(180deg, #6a4532 0%, var(--umber) 45%, #402a20 100%);
-}
+/* Each board is one small step darker than the one before it */
+.intro { --bg: var(--wall-1); }
+.work { --bg: var(--wall-2); }
+.blog { --bg: var(--wall-3); }
+.contact { --bg: var(--wall-4); }
+.board { --fg: var(--ink); }
 
 .spine {
   position: relative;
@@ -76,7 +67,6 @@
   align-items: center;
   justify-content: center;
   border: 0;
-  border-right: 1px solid color-mix(in srgb, var(--fg) 16%, transparent);
   background: var(--spine-bg, var(--bg));
   color: var(--spine-fg, inherit);
   font: inherit;
@@ -85,20 +75,20 @@
   user-select: none;
 }
 .board:first-child .spine { cursor: pointer; }
-/* Darkest is where you are; the others wear their board's metal */
-.spine[aria-current] { background: var(--night); color: #fff; }
-.board[data-next] .grip { opacity: 1; }
-.spine { transition: background-color 0.4s, color 0.4s; }
-.spine:focus-visible { outline: 2px solid currentColor; outline-offset: -5px; }
-.spineLabel { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 15px; font-weight: 500; }
+.spine { color: var(--soft); transition: color 0.25s; }
+.spine:hover, .spine[aria-current] { color: var(--ink); }
+.board[data-next] .grip { opacity: 0.8; }
+.spine:focus-visible { outline: 2px solid var(--live); outline-offset: -5px; }
+.spineLabel { writing-mode: vertical-rl; transform: rotate(180deg); font-size: var(--text-s); }
+.spine[aria-current] .spineLabel { font-weight: 600; }
 
 .grip {
   position: absolute;
   bottom: 28px;
-  width: 8px;
-  height: 36px;
-  border-inline: 2px solid currentColor;
-  opacity: 0.45;
+  width: 6px;
+  height: 28px;
+  border-inline: 1px solid currentColor;
+  opacity: 0.35;
   transition: opacity 0.2s;
 }
 .spine:hover .grip { opacity: 1; }
@@ -112,57 +102,31 @@
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, var(--fg) 35%, transparent) transparent;
 }
-.inner { position: relative; isolation: isolate; min-height: 100%; padding: clamp(28px, 6vw, 88px); padding-bottom: 120px; }
-.inner h1, .inner h2 { font-family: var(--font-head); font-weight: 400; line-height: 1.12; letter-spacing: -0.02em; }
-.inner h2 { font-size: clamp(40px, 5vw, 76px); margin-bottom: 0.7em; }
+.inner { position: relative; isolation: isolate; display: flex; min-height: 100%; padding: 72px 56px; }
 
-.work { --work-pad: clamp(28px, 4vw, 56px); }
-.work .inner { padding-block: var(--work-pad); }
-.intro.board .inner, .contact .inner { padding-block: 48px 96px; }
-/* Panels differ in height; without this the columns shift when the scrollbar appears */
-.work .scroller { scrollbar-gutter: stable; }
-
-.shade { position: absolute; inset: 0; z-index: 1; background: #000; opacity: 0; pointer-events: none; }
+.shade { position: absolute; inset: 0; z-index: 1; background: rgb(29 37 35 / 0.3); opacity: 0; pointer-events: none; }
 
 .hint {
   position: absolute;
   z-index: 10;
-  top: 50%;
+  bottom: 24px; /* level with the grips */
   margin: 0;
-  padding: 10px 16px;
-  border-radius: 8px;
-  background: var(--gold); /* shows on the wall and on white paper */
-  color: var(--ink);
-  box-shadow: 0 4px 16px rgb(20 12 10 / 0.25);
-  font-size: 15px;
-  font-weight: 500;
+  padding: 4px 12px;
+  border-radius: 6px;
+  background: var(--paper); /* the nudge slides a board under it for a moment */
+  box-shadow: 0 0 0 1px var(--line);
+  color: var(--soft);
+  font-size: var(--text-s);
   opacity: 0;
-  transform: translateX(10px);
+  transform: translateX(6px);
   transition: opacity 0.3s, transform 0.3s;
   pointer-events: none;
 }
 .hint[data-show='true'] { opacity: 1; transform: none; }
 
-.modes {
-  position: absolute;
-  z-index: 10;
-  bottom: 18px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  width: max-content;
-  padding: 4px;
-  border: 1px solid rgb(255 255 255 / 0.14);
-  border-radius: 10px;
-  background: var(--night);
-  color: #fff;
-  font-size: 13px;
-}
-.modes[hidden] { display: none; }
-.modes legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.modes button { border: 0; border-radius: 6px; padding: 9px 14px; background: none; color: inherit; font: inherit; cursor: pointer; }
-.modes button[aria-pressed='true'] { background: #fff; color: var(--ink); }
-.modes button:focus-visible { outline: 2px solid var(--gold); outline-offset: -4px; }
+/* PROTOTYPE: the switch that compares "keep scrolling" with "pulls itself" is off,
+   so the boards can be judged as visitors will see them. Delete this rule to get it back. */
+.modes { display: none; }
 
-@media (max-width: 640px) { .rail { --spine: 30px; } }
+@media (max-width: 640px) { .stage { --text: 16px; } .rail { --spine: 30px; } .inner { padding: 32px 18px 72px; } }
 @media (prefers-reduced-motion: reduce) { .hint, .grip, .spine { transition: none; } }

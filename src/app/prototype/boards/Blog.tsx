@@ -1,44 +1,52 @@
 'use client';
 
-import { useCallback, useState } from 'react';
-import { Hairline, type Mount } from '../figures/Hairline';
-import { mountNotebook } from '../figures/notebook';
-import { mountTypewriter } from '../figures/typewriter';
-import s from './blog.module.css';
-
-type Idea = 'notebook' | 'typewriter';
-const IDEAS: Record<Idea, { name: string; mount: Mount; label: string }> = {
-  notebook:   { name: 'Notebook',   mount: mountNotebook,   label: 'Line drawing of an open notebook. Its pages turn as the pointer crosses it.' },
-  typewriter: { name: 'Typewriter', mount: mountTypewriter, label: 'Line drawing of a typewriter. Its carriage, paper and keys follow the pointer.' },
-};
+import Link from 'next/link';
+import { useRef, useState } from 'react';
+import { ARTICLES } from './articles';
+import { project, projectHref } from './projects';
+import s from './posts.module.css';
 
 export function Blog() {
-  const [idea, setIdea] = useState<Idea>('notebook');
-  const [pulled, setPulled] = useState(0);
-  const { mount, label } = IDEAS[idea];
+  const [id, setId] = useState(ARTICLES[0].id);
+  const sheet = useRef<HTMLElement>(null);
+  const article = ARTICLES.find(a => a.id === id)!;
 
-  // Pulling Contact across turns the pages. Rounded, so React renders 20 times and not every frame.
-  const onPull = useCallback((pull: number) => {
+  function read(next: string) {
+    setId(next);
+    const scroller = sheet.current!.closest<HTMLElement>('[data-scroller]')!;
+    // Beside the list, start the new article at its top. Below it (phones), go to the article.
+    const stacked = getComputedStyle(sheet.current!.parentElement!).gridTemplateColumns.split(' ').length === 1;
+    const top = stacked ? scroller.scrollTop + sheet.current!.getBoundingClientRect().top - 24 : 0;
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    setPulled(still ? 0 : Math.min(1, Math.max(0, Math.round(((pull - 0.05) / 0.4) * 20) / 20)));
-  }, []);
+    scroller.scrollTo({ top, behavior: stacked && !still ? 'smooth' : 'auto' });
+  }
 
   return (
     <div className={s.blog}>
-      <div>
+      <div className={s.list}>
         <h2>Blog</h2>
-        <p className={s.empty}>No posts yet.</p>
-        {/* PROTOTYPE: for comparing the two drawings. Remove once one is chosen. */}
-        <fieldset className={s.toggle}>
-          <legend>Drawing</legend>
-          {(Object.keys(IDEAS) as Idea[]).map(id => (
-            <button key={id} type="button" aria-pressed={id === idea} onClick={() => setIdea(id)}>{IDEAS[id].name}</button>
+        <p>These are sample articles that show the layout. Nothing is published yet.</p>
+        <ul>
+          {ARTICLES.map(a => (
+            <li key={a.id}>
+              <button type="button" aria-current={a.id === id || undefined} onClick={() => read(a.id)}>
+                <span>{a.title}</span>
+                {a.sample && <small>Sample</small>}
+              </button>
+            </li>
           ))}
-        </fieldset>
+        </ul>
       </div>
-      {/* One Hairline for both, not one each: BoardRail finds the drawing once, when
-          the page loads, so its element has to stay the same. */}
-      <div className={s.drawing}><Hairline label={label} mount={mount} value={pulled} onPull={onPull} /></div>
+
+      {/* The key makes React build a new sheet per article, which replays its entrance */}
+      <article key={id} ref={sheet} className={s.sheet} aria-live="polite">
+        {article.sample && <p className={s.sample}>Sample article</p>}
+        <h3>{article.title}</h3>
+        <p className={s.summary}>{article.summary}</p>
+        {article.cover}
+        <div className={s.body}>{article.body}</div>
+        <Link className={s.about} href={projectHref(article.about)}>See the project: {project(article.about).name}</Link>
+      </article>
     </div>
   );
 }

@@ -1,0 +1,29 @@
+/* The wall wants the height, so some of the board's padding is given back to it */
+.work { flex: 1; min-width: 0; display: flex; flex-direction: column; margin: -38px -8px -44px; }
+.work h2 { font-size: var(--text-xl); font-weight: 500; line-height: 1.2; }
+
+.wall { flex: 1; min-height: 0; margin-top: 18px; display: flex; flex-direction: column; gap: 8px; }
+.row { flex: 1 1 0; min-height: 112px; display: flex; gap: 8px; transition: flex-grow 0.5s var(--ease); }
+.row[data-open] { flex-grow: 1.9; }
+
+.cell { position: relative; flex: 1 1 0; min-width: 0; padding: 0; border: 0; border-radius: 6px; overflow: hidden; background: var(--ground, var(--paper)); color: var(--ink); font: inherit; text-align: left; cursor: pointer; transition: flex-grow 0.5s var(--ease); }
+.cell[data-open] { flex-grow: 2; }
+.cell:focus-visible { outline: 2px solid var(--live); outline-offset: 2px; }
+.empty { background: repeating-linear-gradient(135deg, #f4f7f5 0 9px, #e6ebe8 9px 18px); cursor: default; }
+.empty .label { background: none; color: var(--soft); }
+
+.art { position: absolute; inset: 0; }
+.art > :is(video, svg) { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+.label { position: absolute; left: 8px; bottom: 8px; max-width: calc(100% - 16px); padding: 3px 10px; border-radius: 5px; background: var(--paper); font-size: var(--text-s); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.label b { font-weight: 600; }
+.label span { display: none; color: var(--soft); }
+.cell[data-open] .label span { display: inline; }
+
+@media (max-width: 860px) {
+  .work { margin: 0; }
+  .row { flex: none; flex-wrap: wrap; min-height: 0; }
+  .cell { flex: 1 1 calc(50% - 8px); height: 130px; } /* a little under half, so rounding cannot push the second one down */
+  .cell[data-open] { flex-basis: 100%; height: 200px; }
+}
+@media (prefers-reduced-motion: reduce) { .row, .cell { transition: none; } }
