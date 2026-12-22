@@ -1,0 +1,21 @@
+/* The piece, as large as the page allows. It carries the name that a pressed
+   block hands over, so the block grows into it (see Stage.tsx). */
+.piece { display: grid; place-items: center; min-height: min(54dvh, 470px); margin: 0 48px; border-radius: 8px; overflow: hidden; background: var(--wall-2); view-transition-name: exhibit; }
+.piece img { display: block; max-width: 100%; max-height: 74dvh; }
+/* Twice named, to outrank the slot's own height */
+.blank.blank { width: 100%; min-height: min(54dvh, 470px); border-radius: 0; }
+.writing { width: 100%; max-width: 36rem; padding: 44px 24px; line-height: 1.7; }
+.writing p + p { margin-top: 1.05em; }
+
+.story { max-width: calc(36rem + 96px); padding: 22px 48px 34px; }
+.kind { color: var(--soft); font-size: var(--text-s); }
+.story h1 + p, .story p + p { margin-top: 0.9em; }
+.story p { line-height: 1.7; }
+.gap { margin-top: 10px; }
+
+.foot { grid-template-columns: minmax(0, 1fr); }
+
+@media (max-width: 860px) {
+  .piece { margin: 0 20px; }
+  .story { padding-left: 20px; padding-right: 20px; }
+}

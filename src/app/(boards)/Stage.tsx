@@ -17,7 +17,7 @@ export const useGo = () => useContext(GoContext);
 export function Stage({ rail, children }: { rail: ReactNode; children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
-  const covered = pathname.startsWith('/work/');
+  const covered = pathname.startsWith('/work/') || pathname.startsWith('/corner/');
 
   // A view transition waits on this until the new address is on the page
   const arrived = useRef<(() => void) | null>(null);
