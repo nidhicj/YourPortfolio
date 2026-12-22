@@ -1,7 +1,7 @@
-/* The board's padding is undone and put back, so the layer of rings behind the
+/* The board's padding is undone and put back, so the layer of sand behind the
    blocks reaches every edge of the board (as the canvas does on Intro). */
 .corner { position: relative; flex: 1; min-width: 0; margin: -72px -56px; padding: 72px 56px; overflow: clip; }
-.rings { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; }
+.sand { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; }
 
 .head, .grid { position: relative; z-index: 1; width: 100%; max-width: 1120px; margin-inline: auto; }
 .head { min-height: 76px; padding-right: 72px; } /* the thumper stands to the right of it */
@@ -9,18 +9,19 @@
 .head p { max-width: 30rem; margin-top: 8px; color: var(--soft); font-size: var(--text-s); }
 
 /* ── The thumper ── */
-.thumper { position: absolute; z-index: 1; top: 22px; right: 44px; width: 44px; height: 108px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--soft); cursor: pointer; transition: color 0.2s; }
-.thumper:hover { color: var(--ink); }
+.thumper { position: absolute; z-index: 1; top: 12px; right: 40px; width: 62px; height: 133px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--ink); cursor: pointer; }
 .thumper:focus-visible { outline: 2px solid var(--live); outline-offset: 4px; }
-.thumper svg { display: block; width: 100%; height: 100%; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-/* --lift runs from 0 (on the ground) to 1, written by Thumper.tsx on every frame */
-.hammer { transform: translateY(calc(var(--lift, 0) * -24px)); }
-.hammer rect { fill: var(--live); stroke: var(--live); }
-.thumper[aria-pressed='false'] .hammer rect { fill: none; stroke: currentColor; }
+.thumper svg { display: block; width: 100%; height: 100%; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+/* Solid parts are filled with the wall, so the hammer hides the neck it rides on */
+.solid { fill: var(--bg); }
+.slot { stroke-width: 2.4; opacity: 0.55; }
+/* --lift runs from 0 (down on the collar) to 1 (up), written by Thumper.tsx on every frame */
+.hammer { transform: translateY(calc(var(--lift, 1) * -14px)); }
+.thumper[aria-pressed='false'] { color: var(--soft); }
 
 /* ── The blocks ── */
 /* Twelve columns and rows of one height. A block's size says how many of each
-   it takes: see corner.ts. The blocks are solid, so the rings pass under them. */
+   it takes: see corner.ts. The blocks are solid, so the sand moves under them. */
 .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-rows: 88px; grid-auto-flow: dense; gap: 16px; margin-top: 28px; }
 .block { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 0; border: 0; border-radius: 6px; overflow: hidden; background: var(--paper); box-shadow: 0 0 0 1px var(--line); color: var(--ink); font: inherit; text-align: left; cursor: pointer; transition: box-shadow 0.2s; }
 .block:hover { box-shadow: 0 0 0 1px var(--soft); }
@@ -46,11 +47,11 @@
 }
 @media (max-width: 640px) {
   .corner { margin: -32px -18px -72px; padding: 32px 18px 72px; }
-  .thumper { top: 10px; right: 14px; width: 34px; height: 84px; }
+  .thumper { top: 8px; right: 12px; width: 40px; height: 86px; }
   .head { padding-right: 48px; }
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 22px; }
   .block[data-size='wide'], .block[data-size='big'] { grid-column: span 2; grid-row: span 2; }
   .block[data-size='tall'] { grid-column: span 2; grid-row: span 4; }
   .block[data-size='mid'], .block[data-size='small'] { grid-column: span 1; grid-row: span 2; }
 }
-@media (prefers-reduced-motion: reduce) { .block, .thumper { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .block { transition: none; } }
