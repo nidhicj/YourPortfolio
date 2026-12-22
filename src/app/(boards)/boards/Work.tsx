@@ -7,10 +7,9 @@ import { MARK, RUN } from './Proofs';
 import { useCovered } from './useCovered';
 import s from './work.module.css';
 
-// The wall is laid in rows of 3, 4, 3, 4. Cells past the last project are
-// marked empty, so the wall shows how it grows. Change CELLS to resize it.
+// The wall is laid in rows of 3, 4, 3, 4, and has one cell per project: a new
+// project in projects.ts gets its cell here without any other change.
 const ROWS = [3, 4, 3, 4];
-const CELLS = 14;
 
 const clip = (name: string) => <video src={`/prototype/${name}.mp4`} poster={`/prototype/${name}.webp`} muted loop playsInline preload="none" />;
 const ART: Record<ProjectId, ReactNode> = {
@@ -21,12 +20,11 @@ const ART: Record<ProjectId, ReactNode> = {
   mapper: clip('projection-mapper'),
 };
 
-function rows(): (Project | null)[][] {
-  const cells = Array.from({ length: CELLS }, (_, i) => PROJECTS[i] ?? null);
-  const out: (Project | null)[][] = [];
-  for (let i = 0, k = 0; i < cells.length; k++) {
+function rows(): Project[][] {
+  const out: Project[][] = [];
+  for (let i = 0, k = 0; i < PROJECTS.length; k++) {
     const n = ROWS[k % ROWS.length];
-    out.push(cells.slice(i, i + n));
+    out.push(PROJECTS.slice(i, i + n));
     i += n;
   }
   return out;
@@ -55,9 +53,9 @@ export function Work() {
       <h2>Work</h2>
       <div ref={wall} className={s.wall}>
         {WALL.map((row, r) => (
-          <div key={r} className={s.row} data-open={row.some(p => p?.id === open) || undefined}>
-            {row.map((p, i) => p ? (
-              // Pointing at a cell stretches it; pressing the stretched cell opens the project
+          <div key={r} className={s.row}>
+            {row.map(p => (
+              // Pointing at a cell opens it (it grows and plays); pressing the open cell opens the project
               <button
                 key={p.id}
                 type="button"
@@ -72,10 +70,6 @@ export function Work() {
                 <span className={s.art} aria-hidden>{ART[p.id]}</span>
                 <span className={s.label}><b>{p.name}</b> <span>{p.does}</span></span>
               </button>
-            ) : (
-              <div key={i} className={`${s.cell} ${s.empty}`} data-slot>
-                <span className={s.label}>Empty slot: a project</span>
-              </div>
             ))}
           </div>
         ))}

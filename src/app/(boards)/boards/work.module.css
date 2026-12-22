@@ -2,28 +2,33 @@
 .work { flex: 1; min-width: 0; display: flex; flex-direction: column; margin: -38px -8px -44px; }
 .work h2 { font-size: var(--text-xl); font-weight: 500; line-height: 1.2; }
 
-.wall { flex: 1; min-height: 0; margin-top: 18px; display: flex; flex-direction: column; gap: 8px; }
-.row { flex: 1 1 0; min-height: 112px; display: flex; gap: 8px; transition: flex-grow 0.5s var(--ease); }
-.row[data-open] { flex-grow: 1.9; }
+.wall { flex: 1; min-height: 0; margin-top: 18px; display: flex; flex-direction: column; gap: 14px; }
+.row { flex: 1 1 0; min-height: 132px; display: flex; gap: 14px; }
 
-.cell { position: relative; flex: 1 1 0; min-width: 0; padding: 0; border: 0; border-radius: 6px; overflow: hidden; background: var(--ground, var(--paper)); color: var(--ink); font: inherit; text-align: left; cursor: pointer; transition: flex-grow 0.5s var(--ease); }
-.cell[data-open] { flex-grow: 2; }
+/* A cell is a white card: the picture sits in a mat, and the title has its own band underneath */
+.cell { position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; padding: 7px 7px 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--paper); color: var(--ink); font: inherit; text-align: left; cursor: pointer; transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease), border-color 0.2s; }
+.cell[data-open] { border-color: var(--soft); }
+/* Only the cell under the pointer grows, over its neighbours: nothing else on the wall moves */
+@media (hover: hover) and (min-width: 861px) {
+  .cell:is(:hover, :focus-visible) { z-index: 1; transform: scale(1.06); box-shadow: 0 14px 34px rgba(29, 37, 35, 0.16); }
+}
 .cell:focus-visible { outline: 2px solid var(--live); outline-offset: 2px; }
-.empty { background: repeating-linear-gradient(135deg, #f4f7f5 0 9px, #e6ebe8 9px 18px); cursor: default; }
-.empty .label { background: none; color: var(--soft); }
 
-.art { position: absolute; inset: 0; }
-.art > :is(video, svg) { display: block; width: 100%; height: 100%; object-fit: cover; }
+.art { position: relative; flex: 1; min-height: 0; border-radius: 4px; overflow: hidden; background: var(--ground, var(--line)); }
+.art > :is(video, svg) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
 
-.label { position: absolute; left: 8px; bottom: 8px; max-width: calc(100% - 16px); padding: 3px 10px; border-radius: 5px; background: var(--paper); font-size: var(--text-s); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.label b { font-weight: 600; }
-.label span { display: none; color: var(--soft); }
-.cell[data-open] .label span { display: inline; }
+.label { flex: none; padding: 11px 5px 13px; font-size: var(--text); line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.label b { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+/* What the project does has its own line, so no cell has to widen to fit it */
+.label span { display: block; font-size: var(--text-s); color: var(--soft); overflow: hidden; text-overflow: ellipsis; }
 
 @media (max-width: 860px) {
   .work { margin: 0; }
   .row { flex: none; flex-wrap: wrap; min-height: 0; }
-  .cell { flex: 1 1 calc(50% - 8px); height: 130px; } /* a little under half, so rounding cannot push the second one down */
-  .cell[data-open] { flex-basis: 100%; height: 200px; }
+  .cell { flex: 1 1 calc(50% - 14px); height: 158px; } /* a little under half, so rounding cannot push the second one down */
+  .cell[data-open] { flex-basis: 100%; height: 228px; }
+  .label span { display: none; }
+  .cell[data-open] .label span { display: block; }
+  .label { white-space: normal; } /* narrow cards: a long name takes a second line and is not cut */
 }
-@media (prefers-reduced-motion: reduce) { .row, .cell { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .cell { transition: none; } }
