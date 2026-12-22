@@ -1,24 +1,34 @@
-// Each project does its own job on the portrait while its name is pointed at.
+// Each project does its own job in the ranks while its row is pointed at.
+// These are for a crew that stands in ranks (the Intro); none needs the portrait.
 
 import type { ProjectId } from '../boards/projects';
-import { clamp, envelope, LIVE, tag, type Act, type Agent, type Crew, type Point } from './Crew';
+import { clamp, envelope, LIVE, tag, type Act, type Crew, type Point } from './Crew';
 
-// Is this agent's place inside an ellipse of the photo?
-function inEllipse(d: Agent, crew: Crew, ix: number, iy: number, rx: number, ry: number) {
-  const [x, y] = crew.at(ix, iy);
-  const s = crew.P!.s;
-  return ((d.hx - x) / (rx * s)) ** 2 + ((d.hy - y) / (ry * s)) ** 2 < 1;
-}
-
-// Lumen cites its sources: the hand on the chin and the eyes light up, numbered.
+// Lumen answers with its sources: some agents leave the ranks and line up as an
+// answer of three lines, and each line ends in the number of the agent it came from.
+const LINES: [first: number, count: number][] = [[0, 11], [11, 9], [20, 7]];
+const lineAt = (crew: Crew, L: number, n: number): Point => {
+  const F = crew.field!;
+  return [F.cx + (n * 19 - 118) * F.s, F.top + (L * 25 - 101) * F.s];
+};
 const lumen: Act = {
-  dot(d, _t, T, crew) {
-    if (inEllipse(d, crew, 196, 276, 78, 44) || inEllipse(d, crew, 246, 143, 50, 17)) { T.c = 1; T.r = Math.max(1.5, d.r0 * 1.2); }
-    else T.r *= 0.62;
+  worker(i, t, T, crew) {
+    const L = LINES.findIndex(([first, count]) => i >= first && i < first + count);
+    if (L < 0 || t < L * 0.45) return false;
+    [T.x, T.y] = lineAt(crew, L, i - LINES[L][0]);
+    T.r = Math.max(3.2, 4.2 * crew.field!.s); T.c = 0; T.k = 0.08; T.free = true;
+    return true;
+  },
+  dot(d, _t, T) {
+    if (d.src) { T.c = 1; T.r = Math.max(4.6, d.r0 * 1.3); }
   },
   over(g, t, crew) {
-    if (t > 0.5) tag(g, crew, ...crew.at(120, 246), 1);
-    if (t > 0.9) tag(g, crew, ...crew.at(316, 128), 2);
+    LINES.forEach(([, count], L) => {
+      if (t <= 1 + L * 0.45) return;
+      const [x, y] = lineAt(crew, L, count);
+      tag(g, crew, x + 4, y - 2, L + 1, 8);
+    });
+    for (const d of crew.agents) if (d.src && t > 1 + (d.src - 1) * 0.45) tag(g, crew, d.x + d.r + 9, d.y - d.r - 8, d.src, 8);
   },
 };
 
@@ -77,83 +87,91 @@ const autodoc: AutodocAct = {
   },
 };
 
-// The research agent checks every claim: a line of agents sweeps down the
-// portrait, and whatever has no source drops to the floor.
-const sweep = (t: number, crew: Crew) => crew.P!.y + 30 * crew.P!.s + Math.min(1, t / 2.6) * 490 * crew.P!.s;
+// The research agent checks every claim: an inspection line walks from the front
+// rank to the back, and whoever has no source steps out to the side.
+const sweep = (t: number, crew: Crew) => {
+  const F = crew.field!;
+  return F.front + 16 * F.s - Math.min(1, t / 2.8) * (F.front - F.top + 26 * F.s);
+};
 const research: Act = {
   dot(d, t, T, crew) {
     const y = sweep(t, crew);
-    if (d.hy >= y) return;
-    const P = crew.P!;
-    if (d.z > 0.86) {
-      T.y = crew.floor + 4 - (d.z - 0.86) * 110 * Math.max(0, 1 - Math.abs(d.hx - P.x - 235 * P.s) / (260 * P.s));
+    if (d.hy <= y || !d.rank) return;
+    const F = crew.field!;
+    if (d.z > 0.84) {
+      T.x = F.cx + d.rank.side * (200 * d.rank.k + 8 + (d.z - 0.84) * 90) * F.s;
       T.c = 2;
-      T.r = Math.max(1.6, d.r0);
-      T.k = 0.02 + d.z * 0.02;
-    } else if (y - d.hy < 34 && t < 2.7) T.c = 1;
+      T.k = 0.03;
+    } else if (d.hy - y < 30 * F.s && t < 2.9) T.c = 1;
   },
   worker(i, t, T, crew) {
-    if (i > 17 || t > 2.9) return false;
-    T.x = crew.P!.x + (50 + i * 22) * crew.P!.s;
-    T.y = sweep(t, crew);
-    T.r = 5; T.c = 1; T.k = 0.12; T.free = true;
+    if (i > 15 || t > 3.1) return false;
+    const y = sweep(t, crew);
+    const k = crew.depth(y) * crew.field!.s;
+    T.x = crew.field!.cx + (i - 7.5) * 26 * k;
+    T.y = y;
+    T.r = 4.8 * k; T.c = 1; T.k = 0.14; T.free = true;
     return true;
   },
 };
 
-// The check-in agent: six teams carry letters out to the right and replies in from the left.
+// The check-in agent: four teams carry letters out up the middle aisle and replies back down it.
 function team(e: number, t: number, crew: Crew) {
-  const u = (t * 0.13 + e / 6) % 1;
-  const mid = crew.P!.x + 235 * crew.P!.s;
+  const F = crew.field!;
+  const u = (t * 0.1 + e / 4) % 1;
   const out = u < 0.5;
   const v = out ? u * 2 : (u - 0.5) * 2;
-  return { x: out ? mid + v * (crew.w - mid + 60) : -60 + v * (mid + 60), out, v };
+  const near = F.me[1] - 30 * F.s;
+  const far = F.top - 70 * F.s;
+  const y = out ? near + v * (far - near) : far + v * (near - far);
+  return { y, out, v, k: crew.depth(y) * F.s };
 }
 const checkin: Act = {
   worker(i, t, T, crew) {
-    if (i > 29) return false;
-    const p = team((i / 5) | 0, t, crew);
-    T.x = p.x + (i % 5 - 2) * 8;
-    T.y = crew.floor - 7 - Math.abs(Math.sin(t * 9 + i)) * 2;
-    T.r = 4.4;
+    if (i > 11) return false;
+    const p = team((i / 3) | 0, t, crew);
+    T.x = crew.field!.cx + ((p.out ? -7 : 7) + (i % 3 - 1) * 5) * p.k;
+    T.y = p.y - Math.abs(i % 3 - 1) * 7 * p.k;
+    T.r = 4.2 * p.k;
     T.c = p.out ? 0 : 1;
-    T.k = Math.abs(p.v - 0.5) > 0.46 ? 0.6 : 0.2; // quick at the ends, where a team jumps sides
+    T.k = p.v < 0.04 ? 0.7 : 0.22; // quick at the ends, where a team turns round
     T.free = true;
     return true;
   },
   over(g, t, crew) {
-    for (let e = 0; e < 6; e++) {
+    for (let e = 0; e < 4; e++) {
       const p = team(e, t, crew);
-      if (p.v > 0.97 && !p.out) continue;
-      envelope(g, p.x, crew.floor - 27 + Math.sin(t * 9 + e) * 1.5, 42, p.out ? '#59645f' : LIVE, Math.sin(t * 6 + e) * 0.05);
+      if (p.v < 0.04) continue;
+      envelope(g, crew.field!.cx + (p.out ? -7 : 7) * p.k, p.y - 17 * p.k + Math.sin(t * 9 + e), 24 * p.k, p.out ? '#59645f' : LIVE, Math.sin(t * 6 + e) * 0.05);
     }
   },
 };
 
-// The projection mapper: the portrait bends around the corner of a wall.
-const corner = (t: number, crew: Crew) => crew.P!.x + (235 + Math.sin(t * 0.8) * 95) * crew.P!.s;
+// The projection mapper: the whole formation bends around the corner of a wall.
+const corner = (t: number, crew: Crew) => crew.field!.cx + Math.sin(t * 0.8) * 95 * crew.field!.s;
 const mapper: Act = {
   dot(d, t, T, crew) {
-    const P = crew.P!;
+    const F = crew.field!;
     const ease = Math.min(1, t * 2);
     const c = corner(t, crew);
     const x = d.hx - c;
-    const slope = x < 0 ? 0.3 : 0.46;
+    const mid = (F.top + F.front) / 2;
     T.x = c + x * (1 - 0.16 * ease);
-    T.y = d.hy + Math.abs(x) * slope * ease * ((d.hy - P.y - 230 * P.s) / (300 * P.s)) * 0.9;
+    T.y = d.hy + Math.abs(x) * (x < 0 ? 0.3 : 0.46) * ease * ((d.hy - mid) / (F.front - mid)) * 0.75;
     T.k = 0.16;
   },
   under(g, t, crew) {
-    const s = crew.P!.s;
+    const F = crew.field!;
+    const s = F.s;
     const c = corner(t, crew);
-    const foot = crew.P!.y + 500 * s;
-    const top = crew.P!.y + 10 * s;
+    const foot = F.front + 24 * s;
+    const top = F.top - 14 * s;
     g.strokeStyle = '#b4c2bb';
     g.lineWidth = 1.4;
     g.beginPath();
     g.moveTo(c, top); g.lineTo(c, foot);
-    g.moveTo(c - 260 * s, foot + 78 * s); g.lineTo(c, foot); g.lineTo(c + 260 * s, foot + 112 * s);
-    g.moveTo(c - 260 * s, top - 58 * s); g.lineTo(c, top); g.lineTo(c + 260 * s, top - 88 * s);
+    g.moveTo(c - 240 * s, foot + 60 * s); g.lineTo(c, foot); g.lineTo(c + 240 * s, foot + 88 * s);
+    g.moveTo(c - 240 * s, top - 46 * s); g.lineTo(c, top); g.lineTo(c + 240 * s, top - 70 * s);
     g.stroke();
   },
 };

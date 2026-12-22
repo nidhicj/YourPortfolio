@@ -1,5 +1,7 @@
-// One crowd of small agents. From afar they are a portrait; close up they have
-// eyes, legs and cat ears. Ported from archives/sketch-2026-12-17/v3/crew.js.
+// One crowd of small agents with eyes, legs and cat ears. They stand in one of
+// two ways: as a portrait drawn from a photo (Contact), or in ranks behind a
+// small figure of Nidhi (Intro). Ported from archives/sketch-2026-12-17/v3/crew.js
+// and archives/sketch-2026-12-18-intro/army.html.
 
 export const INK = '#26302d';
 export const LIVE = '#1f6256';
@@ -15,6 +17,18 @@ const FEET = 516;     // the photo's y where the figure stands
 const WORKERS = 90;   // the first agents can be given jobs; the rest only hold the portrait
 const REACH = 66;     // px around the pointer in which agents step aside
 
+// The ranks, in their own units before scaling: 15 rows of 8 on each side of a
+// middle aisle, with a cross aisle after every fifth row.
+const ROWS = 15;
+const COLS = 8;
+/** The room the ranks take, figure included, at scale 1. */
+export const RANKS = { w: 400, h: 404 };
+/** A place in the ranks. `k` is how near the row is: 0.5 at the back, 1 at the front. */
+export interface Rank { k: number; side: -1 | 1; row: number; col: number }
+/** Where the ranks stand on the canvas, once built. */
+export interface Field { s: number; cx: number; top: number; front: number; me: Point }
+type Home = { hx: number; hy: number; r0: number; rank?: Rank; src?: number };
+
 let photo: HTMLImageElement | null = null;
 /** The portrait photo, loaded once for every canvas that draws from it. */
 export function getPhoto() {
@@ -23,7 +37,7 @@ export function getPhoto() {
 }
 
 export type Point = [number, number];
-/** Where the portrait stands on a canvas: scale, and the top left corner. */
+/** Where the portrait or the ranks stand on a canvas: scale, and the top left corner. */
 export interface Place { s: number; x: number; y: number }
 
 export interface Agent {
@@ -33,7 +47,9 @@ export interface Agent {
   c: number;             // colour now: 0 ink, 1 live, 2 faint
   k: number;             // how eagerly it goes home
   z: number;             // a random number of its own, 0 to 1
-  hx: number; hy: number; r0: number; // its place and size in the portrait
+  hx: number; hy: number; r0: number; // its place and size in the portrait or the ranks
+  rank?: Rank;           // in the ranks only
+  src?: number;          // in the ranks, the three that Lumen cites: 1, 2 or 3
   nap?: boolean;
   look?: Point | null;   // something to keep its eyes on
 }
@@ -57,6 +73,8 @@ export class Crew {
   agents: Agent[] = [];
   workers: Agent[] = [];
   P: Place | null = null;
+  /** Set when the crew stands in ranks. */
+  field: Field | null = null;
   w = 0;
   h = 0;
   floor = 0;
@@ -71,10 +89,14 @@ export class Crew {
   private readonly still = window.matchMedia('(prefers-reduced-motion: reduce)');
   private readonly cleanup: () => void;
 
-  constructor(private readonly canvas: HTMLCanvasElement, private readonly place: (w: number, h: number) => Place) {
+  constructor(
+    private readonly canvas: HTMLCanvasElement,
+    private readonly place: (w: number, h: number) => Place,
+    private readonly inRanks = false,
+  ) {
     this.g = canvas.getContext('2d')!;
     const host = canvas.parentElement!;
-    const img = getPhoto();
+    const img = inRanks ? null : getPhoto(); // the ranks need no photo
 
     const move = (e: PointerEvent) => {
       const r = canvas.getBoundingClientRect();
@@ -94,14 +116,14 @@ export class Crew {
     host.addEventListener('pointerup', up);
     const resize = new ResizeObserver(build);
     resize.observe(canvas);
-    if (img.complete) build(); else img.addEventListener('load', build);
+    if (!img || img.complete) build(); else img.addEventListener('load', build);
 
     this.cleanup = () => {
       this.on = false;
       host.removeEventListener('pointermove', move);
       host.removeEventListener('pointerleave', leave);
       host.removeEventListener('pointerup', up);
-      img.removeEventListener('load', build);
+      img?.removeEventListener('load', build);
       resize.disconnect();
     };
   }
@@ -131,22 +153,49 @@ export class Crew {
     return [P.x + ix * P.s, P.y + iy * P.s];
   }
 
-  // Reads the photo and gives every agent a place and a size: big in the dark
-  // parts, small in the light ones.
+  /** How near a height of the ranks is: 0.5 at the back row, 1 at the front. */
+  depth(y: number) {
+    const F = this.field!;
+    return 0.5 + 0.5 * clamp((y - F.top) / (F.front - F.top), -0.4, 1.2);
+  }
+
+  // Gives every agent a place and a size.
   private build() {
-    const img = getPhoto();
     const W = this.w = this.canvas.clientWidth;
     const H = this.h = this.canvas.clientHeight;
-    if (!W || !H || !img.naturalWidth) return;
+    if (!W || !H) return;
+    if (!this.inRanks && !getPhoto().naturalWidth) return;
     const dpr = this.dpr = Math.min(2, window.devicePixelRatio || 1);
     this.canvas.width = W * dpr;
     this.canvas.height = H * dpr;
     this.font = `600 13px ${getComputedStyle(this.canvas).fontFamily}`;
 
     const P = this.P = this.place(W, H);
+    const homes = this.inRanks ? this.ranks(P) : this.portrait(P);
+    if (!homes) return;
+    // Shuffled, so the workers come from all over the portrait
+    for (let i = homes.length - 1; i > 0; i--) {
+      const j = (Math.random() * (i + 1)) | 0;
+      [homes[i], homes[j]] = [homes[j], homes[i]];
+    }
+    homes.sort((a, b) => (a.src ? 1 : 0) - (b.src ? 1 : 0)); // the cited ones are never given other jobs
+    const old = this.agents;
+    this.agents = homes.map((home, i) => Object.assign(
+      // New agents walk in from below the canvas
+      old[i] ?? { id: i, x: Math.random() * W, y: H + 20 + Math.random() * 80, vx: 0, vy: 0, r: 0, c: 0, k: 0.035 + Math.random() * 0.045, z: Math.random() },
+      { rank: undefined, src: undefined }, home,
+    ));
+    this.workers = this.agents.slice(0, WORKERS);
+    if (!this.on) this.step(performance.now() / 1000); // a stopped canvas still shows the portrait
+  }
+
+  // The portrait: reads the photo, big agents in the dark parts, small in the light ones.
+  private portrait(P: Place): Home[] | null {
+    const img = getPhoto();
+    this.field = null;
     const w = Math.round(PHOTO_W * P.s);
     const h = Math.round(PHOTO_H * P.s);
-    if (w < 2 || h < 2) return;
+    if (w < 2 || h < 2) return null;
     this.floor = P.y + FEET * P.s;
 
     const pixels = (blur: number) => {
@@ -164,7 +213,7 @@ export class Crew {
     const light = (p: Uint8ClampedArray, k: number) => (0.3 * p[k] + 0.59 * p[k + 1] + 0.11 * p[k + 2]) / 255;
     const gap = P.s < 0.8 ? 3.7 : 4.6;
 
-    const homes: [number, number, number][] = [];
+    const homes: Home[] = [];
     for (let j = 0, row = 0; j < h; j += gap, row++) {
       for (let i = (row % 2) * gap / 2; i < w; i += gap) {
         const k = ((j | 0) * w + (i | 0)) * 4;
@@ -173,22 +222,38 @@ export class Crew {
         const edge = l - light(soft, k);
         const tone = clamp((l < 0.3 ? 0.62 - l * 0.9 : 0.92 - l) - edge * 1.5, 0, 1);
         const r = (0.42 + 1.95 * tone) * gap / 4.6;
-        if (r > 0.5) homes.push([P.x + i, P.y + j, r]);
+        if (r > 0.5) homes.push({ hx: P.x + i, hy: P.y + j, r0: r });
       }
     }
-    // Shuffled, so the workers come from all over the portrait
-    for (let i = homes.length - 1; i > 0; i--) {
-      const j = (Math.random() * (i + 1)) | 0;
-      [homes[i], homes[j]] = [homes[j], homes[i]];
+    return homes;
+  }
+
+  // The ranks: far rows are small and close together, near rows big.
+  private ranks(P: Place): Home[] {
+    const s = P.s;
+    const cx = P.x + RANKS.w / 2 * s;
+    const homes: Home[] = [];
+    let y = P.y;
+    let top = y;
+    for (let row = 0; row < ROWS; row++) {
+      const k = 0.5 + 0.5 * row / (ROWS - 1);
+      if (row === 5 || row === 10) y += 16 * k * s;
+      y += 27 * k * s;
+      if (!row) top = y;
+      for (const side of [-1, 1] as const) {
+        for (let col = 0; col < COLS; col++) {
+          const home: Home = { hx: cx + side * (20 + (col + 0.5) * 22) * k * s, hy: y, r0: 5.2 * k * Math.max(s, 0.72), rank: { k, side, row, col } }; // on a small board the ranks close up, but the near rows stay cats
+          // Three who are cited, always the same ones
+          if (side < 0 && row === 12 && col === 4) home.src = 1;
+          if (side > 0 && row === 8 && col === 2) home.src = 2;
+          if (side < 0 && row === 4 && col === 6) home.src = 3;
+          homes.push(home);
+        }
+      }
     }
-    const old = this.agents;
-    this.agents = homes.map(([hx, hy, r0], i) => Object.assign(
-      // New agents walk in from below the canvas
-      old[i] ?? { id: i, x: Math.random() * W, y: H + 20 + Math.random() * 80, vx: 0, vy: 0, r: 0, c: 0, k: 0.035 + Math.random() * 0.045, z: Math.random() },
-      { hx, hy, r0 },
-    ));
-    this.workers = this.agents.slice(0, WORKERS);
-    if (!this.on) this.step(performance.now() / 1000); // a stopped canvas still shows the portrait
+    this.field = { s, cx, top, front: y, me: [cx, y + 44 * s] };
+    this.floor = y;
+    return homes;
   }
 
   private step(now: number) {
@@ -224,8 +289,10 @@ export class Crew {
           const push = curious ? 3.4 : 4.6;
           ax += a / n * f * push;
           ay += b / n * f * push;
-          if (curious && !job) T.r = 2 + 4.2 * Math.min(1, f * 2.2);
-          else if (!job) T.r *= 0.7;
+          if (job) { /* keeps the size its job gave it */ }
+          else if (this.field) T.r = Math.max(T.r, (3.4 + 2.6 * f) * Math.min(1, this.field.s)); // in the ranks they all look up
+          else if (curious) T.r = 2 + 4.2 * Math.min(1, f * 2.2);
+          else T.r *= 0.7;
         }
       }
       if (calm) { d.x = T.x; d.y = T.y; d.r = T.r; }
@@ -248,7 +315,9 @@ export class Crew {
       for (const d of dots[i]) { g.moveTo(d.x + d.r, d.y); g.arc(d.x, d.y, d.r, 0, TAU); }
       g.fill();
     });
+    if (this.field) bodied.sort((a, b) => a.y - b.y); // near rows stand in front of far ones
     for (const d of bodied) this.body(d, now);
+    if (this.field) this.me(now);
     A?.over?.(g, t, this);
   }
 
@@ -278,7 +347,7 @@ export class Crew {
     g.arc(d.x, d.y, r, 0, TAU);
     g.fill();
 
-    const look = d.look || this.ptr;
+    const look = d.look || this.ptr || this.field?.me; // in the ranks, eyes front
     const a = look ? Math.atan2(look[1] - d.y, look[0] - d.x) : Math.atan2(d.vy, d.vx || 0.01);
     const shut = d.nap || (now * 0.7 + d.z * 9) % 4 < 0.12; // a blink now and then
     for (const side of [-1, 1]) {
@@ -303,8 +372,41 @@ export class Crew {
     }
   }
 
-  // With no act running, a few are never quite in their place.
+  // Nidhi, at the head of the ranks: no cat ears, long hair, the one green figure.
+  private me(now: number) {
+    const g = this.g;
+    const F = this.field!;
+    const u = Math.max(0.8, F.s);
+    const [x, y] = F.me;
+    const bob = this.still.matches ? 0 : Math.sin(now * 1.6) * 0.6;
+    g.fillStyle = LIVE;
+    g.beginPath(); // dress
+    g.moveTo(x - 2.6 * u, y - 6 * u);
+    g.lineTo(x + 2.6 * u, y - 6 * u);
+    g.lineTo(x + 6.5 * u, y + 11 * u);
+    g.lineTo(x - 6.5 * u, y + 11 * u);
+    g.closePath();
+    g.fill();
+    g.fillStyle = '#143f38';
+    g.beginPath(); // hair
+    g.roundRect(x - 5.6 * u, y - 16.5 * u + bob, 11.2 * u, 15 * u, [5.6 * u, 5.6 * u, 2.5 * u, 2.5 * u]);
+    g.fill();
+    g.fillStyle = '#f3ebe4';
+    g.beginPath(); // face
+    g.arc(x, y - 10.4 * u + bob, 3.5 * u, 0, TAU);
+    g.fill();
+    g.strokeStyle = LIVE;
+    g.lineWidth = 1.6 * u;
+    g.lineCap = 'round';
+    g.beginPath(); // legs
+    g.moveTo(x - 2.4 * u, y + 11 * u); g.lineTo(x - 2.4 * u, y + 15 * u);
+    g.moveTo(x + 2.4 * u, y + 11 * u); g.lineTo(x + 2.4 * u, y + 15 * u);
+    g.stroke();
+  }
+
+  // With no act running, a few are never quite in their place. In the ranks they all keep still.
   private idle(i: number, now: number, T: Target) {
+    if (this.field) return false;
     const P = this.P!;
     const f = this.floor;
     T.k = 0.04;
@@ -326,13 +428,13 @@ export class Crew {
 }
 
 /** A numbered marker, like a citation. */
-export function tag(g: CanvasRenderingContext2D, crew: Crew, x: number, y: number, n: number) {
+export function tag(g: CanvasRenderingContext2D, crew: Crew, x: number, y: number, n: number, r = 11) {
   g.fillStyle = LIVE;
   g.beginPath();
-  g.arc(x, y, 11, 0, TAU);
+  g.arc(x, y, r, 0, TAU);
   g.fill();
   g.fillStyle = '#fff';
-  g.font = crew.font;
+  g.font = r === 11 ? crew.font : crew.font.replace('13px', `${Math.round(r + 2)}px`);
   g.textAlign = 'center';
   g.textBaseline = 'middle';
   g.fillText(String(n), x, y + 0.5);

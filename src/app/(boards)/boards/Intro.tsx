@@ -2,41 +2,60 @@
 
 import { useCallback, useRef, useState, type ReactNode } from 'react';
 import { ACTS, autodocSteps } from '../crew/acts';
-import type { Place } from '../crew/Crew';
+import { clamp, RANKS, type Place } from '../crew/Crew';
 import { useCrew } from '../crew/useCrew';
 import { useGo } from '../Stage';
-import { project, projectHref, type ProjectId } from './projects';
+import { PROJECTS, projectHref, type ProjectId } from './projects';
 import { Slot } from './Slot';
 import s from './intro.module.css';
 
+// How much of a work row shows beside the Work tab; the rest is tucked under it.
+// Keep in step with .row in intro.module.css: 293px wide, 88px tucked, 20px of air.
+const SEEN = 293 - 88 + 20;
+
 const HELLO = 'Move closer. They are small, and they work for me.';
 const SAYS: Record<ProjectId, () => ReactNode> = {
-  lumen: () => <>Am I thinking? Hand on chin <sup>1</sup>, eyes on you <sup>2</sup>.</>,
+  lumen: () => 'Three lines of answer. Each one ends with the number of whoever said it first.',
   autodoc: autodocSteps,
-  research: () => 'Checking every one of them. Anything without a source drops out.',
+  research: () => 'Checking every one of them. Anyone without a source steps out.',
   checkin: () => 'Letters out on time. Replies back in, whenever they turn up.',
-  mapper: () => 'The wall has a corner, so I bend to fit it.',
+  mapper: () => 'The wall has a corner, so we bend to fit it.',
 };
 
 export function Intro() {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const text = useRef<HTMLDivElement>(null);
   const words = useRef<HTMLDivElement>(null);
   const go = useGo();
   const [live, setLive] = useState<ProjectId | null>(null);
   const [says, setSays] = useState<ReactNode>(HELLO);
   const tapped = useRef<ProjectId | null>(null);
 
-  // Beside the words on a wide board, under them on a narrow one
+  // The ranks stand between the words and the work list on a wide board, under
+  // them on a narrow one. Lumen's answer lines up above the back row, so that
+  // much room (HEAD) is kept free over the ranks.
   const place = useCallback((W: number, H: number): Place => {
-    if (W < 860) {
-      const top = words.current ? words.current.offsetTop + words.current.offsetHeight : 300;
-      const scale = Math.max(0.3, Math.min(W * 0.92 / 469, (H - top - 40) / 532));
-      return { s: scale, x: (W - 469 * scale) / 2, y: H - 30 - 516 * scale };
+    const HEAD = 112;
+    let p: Place;
+    if (W < 980) {
+      const top = text.current ? text.current.offsetTop + text.current.offsetHeight : 300;
+      const scale = clamp(Math.min(W * 0.92 / RANKS.w, (H - top - 90) / (RANKS.h + HEAD)), 0.3, 1.2);
+      p = { s: scale, x: (W - RANKS.w * scale) / 2, y: H - 74 - RANKS.h * scale }; // clear of the hint at the foot of the board
+    } else {
+      const left = words.current ? words.current.offsetLeft + words.current.offsetWidth : 360;
+      const room = W - SEEN - left;
+      const scale = clamp(Math.min((H - 110) / (RANKS.h + HEAD), (room - 24) / RANKS.w), 0.3, 1.5);
+      const tall = (RANKS.h + HEAD) * scale + 56; // the answer, the ranks, and the line under the figure
+      p = { s: scale, x: left + (room - RANKS.w * scale) / 2, y: (H - tall) / 2 + HEAD * scale };
     }
-    const scale = Math.max(0.3, Math.min((H - 70) / 532, W * 0.42 / 469, 1.35));
-    return { s: scale, x: Math.min(W - 469 * scale - 70 * scale, W * 0.5 + 30), y: H - 34 - 516 * scale };
+    // The line under the figure needs to know where the ranks stand
+    const at = canvas.current?.parentElement?.style;
+    at?.setProperty('--px', `${p.x}px`);
+    at?.setProperty('--pw', `${RANKS.w * p.s}px`);
+    at?.setProperty('--pb', `${p.y + (RANKS.h + 6) * p.s}px`);
+    return p;
   }, []);
-  const crew = useCrew(canvas, place);
+  const crew = useCrew(canvas, place, true);
 
   function show(id: ProjectId, el: HTMLElement) {
     const c = crew.current;
@@ -55,14 +74,19 @@ export function Intro() {
     setSays(HELLO);
   }
 
-  // A project's name inside the sentence. Pointing at it or tabbing to it sets
-  // the crew to work; pressing it goes to the project. Touch has no hover, so
-  // the first tap shows and the second one goes.
-  const name = (id: ProjectId, text = project(id).name) => (
+  // One row of the work list. Pointing at it or tabbing to it slides it out from
+  // under the Work tab and sets the crew to work; pressing it goes to the project.
+  // Touch has no hover, so the first tap shows and the second one goes. The list
+  // is written out twice so that it can drift round without a gap; the second
+  // copy is for the eye only.
+  const row = (id: ProjectId, name: string, does: string, copy: boolean) => (
     <button
+      key={`${id}${copy ? '-again' : ''}`}
       type="button"
-      className={s.name}
+      className={s.row}
       data-live={live === id || undefined}
+      aria-hidden={copy || undefined}
+      tabIndex={copy ? -1 : undefined}
       onPointerEnter={e => { if (e.pointerType !== 'touch') show(id, e.currentTarget); }}
       onPointerLeave={e => { if (e.pointerType !== 'touch') rest(); }}
       onFocus={e => { if (e.currentTarget.matches(':focus-visible')) show(id, e.currentTarget); }}
@@ -74,26 +98,34 @@ export function Intro() {
         go(projectHref(id));
       }}
     >
-      {text}
+      <b>{name}</b>
+      <span>{does}</span>
     </button>
   );
 
   return (
     <div className={s.stage}>
       <canvas ref={canvas} aria-hidden />
-      <div ref={words} className={s.words}>
-        <h1>Nidhi Joshi</h1>
-        <p>AI engineer</p>
-        <p className={s.text}>
-          I build AI agents and automations: {name('lumen')}, {name('autodoc')}, a {name('research', 'research agent')},
-          a {name('checkin', 'check-in agent')} and a {name('mapper', 'projection mapper')}.
-        </p>
-        <Slot what="the intro, in your words" className={s.slot} />
-        {/* Past work, as one line of history: src/data/chapters.ts, the about chapter */}
-        <p className={s.past}>
-          Before this I was an AI/ML engineer at Escarda Technologies in Berlin, from 2023 to 2024, working on weed
-          detection. I have a master&rsquo;s in Information Technology from the University of Stuttgart.
-        </p>
+      <div ref={text} className={s.text}>
+        <div ref={words} className={s.words}>
+          <h1>Nidhi Joshi</h1>
+          <p>AI engineer</p>
+          <Slot what="the intro, in your words" className={s.slot} />
+          {/* Past work, as one line of history: src/data/chapters.ts, the about chapter */}
+          <p className={s.past}>
+            Before this I was an AI/ML engineer at Escarda Technologies in Berlin, from 2023 to 2024, working on weed
+            detection. I have a master&rsquo;s in Information Technology from the University of Stuttgart.
+          </p>
+          <Slot what="how you can be useful to a client" className={s.slot} />
+        </div>
+        <div className={s.work}>
+          <p className={s.lead}>I build AI agents and automations.</p>
+          <div className={s.tuck} data-live={live ? true : undefined}>
+            <div className={s.drift}>
+              {[false, true].map(copy => PROJECTS.map(p => row(p.id, p.name, p.does, copy)))}
+            </div>
+          </div>
+        </div>
         <p className={s.says} role="status">{says}</p>
       </div>
     </div>
