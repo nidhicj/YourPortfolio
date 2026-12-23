@@ -1,65 +1,129 @@
 /* The board's padding is undone, so the canvas reaches every edge of it. It clips
-   and cannot scroll: focusing a tucked row must not pull the whole stage sideways. */
-.stage { position: relative; flex: 1; min-width: 0; min-height: 560px; margin: -72px -56px; overflow: clip; container-type: inline-size; }
-.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+   sideways and cannot scroll: focusing a tucked row must not pull the stage across. */
+.stage { display: flex; flex: 1; flex-direction: column; min-width: 0; margin: -72px -56px; overflow: clip; container-type: inline-size; }
 
-/* Wide board: the words about me on the left and the work list at the right
-   edge share one row, so they start on the same line, and the row sits in the
-   middle of the board. The ranks stand in the gap between them, with the line
-   that answers under the small figure at their head. --px and --pw are where
-   the ranks stand and --pb is the figure's feet, from Intro.tsx. */
-.text { position: absolute; inset: 0; display: grid; grid-template-columns: 19rem 1fr auto; align-content: center; align-items: start; padding-left: max(56px, calc(50% - 560px)); }
+/* The first screen is as tall as the window, so the journey below it comes
+   with one scroll. The canvas covers this screen only, and lies over the words:
+   the ranks stand on the dotted field, not under it. Nothing can be pressed
+   through it being there. */
+.first { position: relative; flex: none; height: 100dvh; min-height: 600px; }
+.first canvas { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
 
-.words { grid-column: 1; }
-.words h1 { font-size: var(--text-l); font-weight: 600; line-height: 1.3; }
-.words p { color: var(--soft); }
-.slot { margin-top: 12px; }
-.words p + .slot { margin-top: 16px; }
-.past { margin-top: 12px; font-size: var(--text-s); }
+/* Wide board: two columns. The words about me on the left; the rest of the
+   board is for the ranks. In it, from the top: the room the ranks stand in
+   (Intro.tsx fits them to it), the line they say, and the work list drifting
+   upward. */
+.text { position: relative; display: grid; grid-template-columns: minmax(14rem, 20rem) minmax(0, 1fr); column-gap: clamp(32px, 4cqw, 96px); align-items: center; height: 100%; padding: 20px 56px; }
 
-.says { position: absolute; left: var(--px, 50%); top: var(--pb, 80%); width: var(--pw, 20rem); color: var(--ink); font-size: var(--text-s); text-align: center; }
+/* The board is set as a drawing: the labels and captions in the mono face,
+   dashed rules, and corner marks round each figure. */
+.words h1 { font-size: clamp(28px, 3cqw, 48px); font-weight: 500; line-height: 1.2; letter-spacing: 0.12em; text-transform: uppercase; }
+.head p { margin-top: 12px; color: var(--soft); }
+.head .lead { margin-top: 8px; color: var(--live); font-family: var(--font-mono), monospace; font-size: var(--text-s); }
+/* The one thing to press on this board: it opens the Contact board */
+.cta { height: 36px; margin-top: 20px; padding: 0 16px; border: 0; border-radius: 4px; background: var(--ink); color: var(--wall-1); font: inherit; font-weight: 500; cursor: pointer; transition: background-color 0.2s; }
+.cta:hover { background: var(--live); }
+.cta:focus-visible { outline: 2px solid var(--live); outline-offset: 3px; }
 
-/* The work list. A row is 293px wide and its last 88px (30%) lie past the
-   stage's right edge, which is where the Work tab begins: the stage cuts them
-   off, so they look tucked under the tab. Intro.tsx counts on these numbers. */
-.work { grid-column: 3; width: 381px; margin-right: -88px; }
-.lead { width: 293px; padding-right: 20px; color: var(--soft); text-align: right; }
+.about h2, .side h2 { color: var(--soft); font-family: var(--font-mono), monospace; font-size: 12px; font-weight: 400; }
+.about h2::before, .side h2::before { content: '+ '; color: var(--live); }
+.about { margin-top: 40px; padding-top: 16px; border-top: 1px dashed var(--faint); }
+/* Justified: both edges of the block are straight. Long words may break, so the gaps between words stay even. */
+.about p { margin-top: 12px; color: var(--soft); font-size: 14px; text-align: justify; hyphens: auto; }
+
+.mid { display: flex; flex-direction: column; align-self: stretch; min-width: 0; }
+/* A figure's corner marks: eight short strokes, two to a corner */
+.room, .frame {
+  --m: linear-gradient(var(--soft), var(--soft));
+  background: var(--m) 0 0 / 16px 1px, var(--m) 0 0 / 1px 16px, var(--m) 100% 0 / 16px 1px, var(--m) 100% 0 / 1px 16px,
+    var(--m) 0 100% / 16px 1px, var(--m) 0 100% / 1px 16px, var(--m) 100% 100% / 16px 1px, var(--m) 100% 100% / 1px 16px;
+  background-repeat: no-repeat;
+}
+/* The field the ranks stand on: dots, thinning out toward the marks */
+.room { position: relative; flex: 1; min-height: 0; }
+.room::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle, var(--faint) 1px, #0000 1.5px) 0 0 / 24px 24px; mask-image: radial-gradient(closest-side, #000 55%, #0000); }
+/* Room for two lines is kept, so a longer line does not push the list down */
+.says { min-height: 3.4em; margin-top: 16px; color: var(--ink); font-family: var(--font-mono), monospace; font-size: 12px; text-align: center; }
+
+/* One scroll down, under a dashed rule: the journey, then the expertise */
+.side { display: grid; row-gap: 48px; padding: 48px 56px 96px; border-top: 1px dashed var(--faint); }
+
+/* The journey is one drawing, to scale. Along the middle runs a scale of
+   years. Each job is a solid block above it, as long as the job lasted, with
+   its name inside; the present one is the only block in full green. Study is
+   a dashed length below, so the blocks are not the only thing there. */
+.frame { margin-top: 16px; padding: 24px 40px; }
+.plot { position: relative; height: 136px; margin: 0; padding: 0; list-style: none; }
+/* The clear right border is the gap between one block and the next */
+.span { position: absolute; top: 0; left: var(--a); display: flex; align-items: center; width: calc(var(--b) - var(--a)); height: 44px; padding: 0 8px 0 12px; border-right: 4px solid #0000; border-radius: 2px; background: var(--live-tint) padding-box; color: var(--ink); font-size: var(--text-s); line-height: 1.3; }
+.span[data-now] { border-right: 0; background: var(--live); color: var(--wall-1); font-weight: 500; }
+.span[data-study] { top: 92px; align-items: flex-start; height: auto; padding: 17px 12px 0 0; border: 0; background: none; color: var(--soft); }
+.span[data-study]::after { content: ''; position: absolute; top: 0; right: 4px; left: 0; height: 9px; border-inline: 1px solid; background: repeating-linear-gradient(90deg, currentColor 0 4px, #0000 4px 8px) center / 100% 1px no-repeat; }
+/* On the drawing the scale gives the years; they are kept for a screen reader */
+.years { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.scale { position: absolute; top: 56px; right: 0; left: 0; border-top: 1px solid var(--line); }
+.scale span { position: absolute; top: 0; left: var(--a); display: flex; justify-content: center; width: 0; padding-top: 10px; color: var(--soft); font-family: var(--font-mono), monospace; font-size: 11px; line-height: 1; white-space: nowrap; }
+.scale span::before { content: ''; position: absolute; top: 0; left: 0; width: 1px; height: 6px; background: var(--soft); }
+
+/* Expertise: four columns of a parts list, numbered, one part to a line */
+.kit { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 32px; margin: 16px 0 0; counter-reset: kit; }
+.kit > div { padding-top: 12px; border-top: 1px dashed var(--faint); counter-increment: kit; }
+.kit dt { color: var(--soft); font-family: var(--font-mono), monospace; font-size: 12px; }
+.kit dt::before { content: counter(kit, decimal-leading-zero) '\00a0\00a0'; color: var(--faint); }
+.kit dd { margin: 8px 0 0; font-size: 14px; }
+.kit dd span { display: block; }
+
+/* The work list, under the ranks. Three rows are in sight at a time. */
+.work { margin-top: 6px; }
 /* Shorter than one round of the list, so no row is ever in sight twice */
-.tuck { height: 250px; margin-top: 14px; overflow: clip; mask-image: linear-gradient(#0000, #000 14%, #000 86%, #0000); }
+.tuck { height: 184px; overflow: clip; mask-image: linear-gradient(#0000, #000 10%, #000 90%, #0000); }
 .drift { animation: drift 44s linear infinite; }
 .tuck:hover .drift, .tuck[data-live] .drift { animation-play-state: paused; }
 @keyframes drift { to { transform: translateY(-50%); } }
 
-.row { display: block; width: 293px; margin-left: 88px; padding: 0 0 15px; border: 0; border-radius: 4px; background: none; color: var(--soft); font: inherit; line-height: 1.35; text-align: left; white-space: nowrap; cursor: pointer; transition: transform 0.35s var(--ease); }
-.row b { color: var(--ink); font-weight: 500; text-decoration: underline; text-decoration-color: #b9c4be; text-underline-offset: 4px; }
-.row span { display: block; overflow: hidden; font-size: var(--text-s); text-overflow: ellipsis; }
-.row[data-live] { transform: translateX(-88px); }
+.row { display: block; width: 100%; padding: 0 0 15px; border: 0; border-radius: 4px; background: none; color: var(--soft); font: inherit; line-height: 1.35; text-align: center; white-space: nowrap; cursor: pointer; }
+.row b { color: var(--ink); font-weight: 500; text-decoration: underline; text-decoration-color: var(--faint); text-underline-offset: 4px; }
+.row span { display: block; overflow: hidden; font-family: var(--font-mono), monospace; font-size: 12px; text-overflow: ellipsis; }
 .row[data-live] b { color: var(--live); text-decoration-color: currentColor; }
 .row:focus-visible { outline: 2px solid var(--live); outline-offset: -2px; }
 
-/* The list stands still, whole and written once, for the keyboard and for
-   anyone who has asked for less motion */
-.tuck:has(:focus-visible) { height: auto; mask-image: none; }
+/* The list stands still, written once, for the keyboard and for anyone who has
+   asked for less motion. It keeps its height, so it cannot grow over the
+   ranks, and is scrolled: a row that takes the focus is brought into sight. */
+.tuck:has(:focus-visible) { overflow-y: auto; mask-image: none; }
 .tuck:has(:focus-visible) .drift { animation: none; }
 .tuck:has(:focus-visible) .row[aria-hidden] { display: none; }
 @media (prefers-reduced-motion: reduce) {
-  .tuck { height: auto; mask-image: none; }
+  .tuck { overflow-y: auto; mask-image: none; }
   .drift { animation: none; }
   .row[aria-hidden] { display: none; }
-  .row { transition: none; }
 }
 
-/* Narrow board: the words on top, the work as one line of names, the ranks under them */
+/* Narrow board, read from the top: the name, the ranks and the line they say,
+   the work as one line of names, then the words about me, my journey and my
+   expertise. The board grows with them and is scrolled. There is no width for
+   a scale of years, so the journey is a list: the years, then the role. */
 @container (max-width: 979px) {
-  .text { display: block; inset: 18px 20px auto; padding: 0; }
-  .work { width: auto; margin: 14px 0 0; }
-  .lead { width: auto; padding: 0; text-align: left; }
-  .tuck { height: auto; margin-top: 2px; mask-image: none; }
+  .first { height: auto; min-height: 0; }
+  .text { display: flex; flex-direction: column; height: auto; padding: 20px 20px 32px; }
+  .words { display: contents; }
+  .head { order: 1; }
+  .mid { order: 2; align-self: auto; margin-top: 24px; }
+  .about { order: 3; margin-top: 24px; }
+  /* Too narrow to justify: the gaps between words would open up */
+  .about p { text-align: left; hyphens: manual; }
+  .side { row-gap: 32px; padding: 32px 20px 96px; }
+  .room { flex: none; height: 300px; }
+  .tuck { height: auto; mask-image: none; }
   .drift { display: flex; flex-wrap: wrap; gap: 2px 16px; animation: none; }
-  .row, .row[data-live] { width: auto; margin: 0; padding: 0; transform: none; }
+  .row { width: auto; padding: 0; }
   .row[aria-hidden], .row span { display: none; }
-  .says { position: static; width: auto; min-height: 3.2em; margin-top: 10px; text-align: left; }
+  .frame { padding: 0; background: none; }
+  .plot { display: grid; row-gap: 8px; height: auto; }
+  .span, .span[data-study] { position: static; display: grid; grid-template-columns: 6rem minmax(0, 1fr); column-gap: 16px; align-items: start; width: auto; height: auto; padding: 0; border: 0; background: none; color: var(--soft); font-weight: 400; }
+  .span[data-now] .what { color: var(--ink); font-weight: 500; }
+  .span::after, .scale { display: none; }
+  .years { position: static; width: auto; height: auto; clip-path: none; font-variant-numeric: tabular-nums; }
+  .kit { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-/* 1136px of window is where the board itself drops under 980px */
-@media (max-width: 1136px) { .stage { min-height: 860px; } }
 @media (max-width: 640px) { .stage { margin: -32px -18px -72px; } }

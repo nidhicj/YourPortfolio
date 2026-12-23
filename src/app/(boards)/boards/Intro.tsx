@@ -1,18 +1,15 @@
 'use client';
 
-import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ACTS, autodocSteps } from '../crew/acts';
 import { clamp, RANKS, type Place } from '../crew/Crew';
 import { useCrew } from '../crew/useCrew';
 import { useGo } from '../Stage';
+import { ABOUT, JOURNEY, SKILLS } from './about';
+import { BOARD, openBoard } from './open';
 import { useProjects } from './projectList';
 import { heldBy, pageOf, type Project } from './projects';
-import { Slot } from './Slot';
 import s from './intro.module.css';
-
-// How much of a work row shows beside the Work tab; the rest is tucked under it.
-// Keep in step with .row in intro.module.css: 293px wide, 88px tucked, 20px of air.
-const SEEN = 293 - 88 + 20;
 
 const HELLO = 'Move closer. They are small, and they work for me.';
 // By the project's folder name in content/work/. A project without a line here
@@ -25,10 +22,27 @@ const SAYS: Partial<Record<string, () => ReactNode>> = {
   mapper: () => 'The wall has a corner, so we bend to fit it.',
 };
 
+// The journey is drawn to scale, from its first year to today (to the month,
+// so the page and the server agree on it). A job stops where the next one
+// starts; study runs beside the jobs, under the scale.
+const TODAY = new Date().getFullYear() + new Date().getMonth() / 12;
+const FIRST = Math.min(...JOURNEY.map(j => j.from));
+const JOBS = JOURNEY.filter(j => !j.study).sort((a, b) => a.from - b.from);
+const at = (year: number) => `${((year - FIRST) / (TODAY - FIRST)) * 100}%`;
+function until(j: (typeof JOURNEY)[number]) {
+  const end = j.to === undefined ? TODAY : Math.min(j.to + 1, TODAY);
+  const next = j.study ? undefined : JOBS[JOBS.indexOf(j) + 1];
+  return next ? Math.min(end, next.from) : end;
+}
+// A mark at the start of each year: the first in full, the rest by their last
+// two figures, and "now" at the end. A year too close to "now" has no mark.
+const TICKS: [number, string][] = [];
+for (let y = FIRST; TODAY - y > 0.4; y++) TICKS.push([y, y === FIRST ? `${y}` : `${y}`.slice(2)]);
+TICKS.push([TODAY, 'now']);
+
 export function Intro() {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const text = useRef<HTMLDivElement>(null);
-  const words = useRef<HTMLDivElement>(null);
+  const room = useRef<HTMLDivElement>(null);
   const go = useGo();
   // Every project has a row here. A collection is only a tile on the wall, so it has none.
   const all = useProjects();
@@ -37,29 +51,17 @@ export function Intro() {
   const [says, setSays] = useState<ReactNode>(HELLO);
   const tapped = useRef<string | null>(null);
 
-  // The ranks stand between the words and the work list on a wide board, under
-  // them on a narrow one. Lumen's answer lines up above the back row, so that
-  // much room (HEAD) is kept free over the ranks.
-  const place = useCallback((W: number, H: number): Place => {
+  // The ranks stand in the room kept for them (.room in intro.module.css): beside
+  // the words on a wide board, under the name on a narrow one. They are
+  // as large as the room allows and stand on its floor, so the line they say
+  // comes straight under the figure. Lumen's answer lines up above the back
+  // row, so that much room (HEAD) is kept free over the ranks.
+  const place = useCallback((): Place => {
     const HEAD = 112;
-    let p: Place;
-    if (W < 980) {
-      const top = text.current ? text.current.offsetTop + text.current.offsetHeight : 300;
-      const scale = clamp(Math.min(W * 0.92 / RANKS.w, (H - top - 90) / (RANKS.h + HEAD)), 0.3, 1.2);
-      p = { s: scale, x: (W - RANKS.w * scale) / 2, y: H - 74 - RANKS.h * scale }; // clear of the hint at the foot of the board
-    } else {
-      const left = words.current ? words.current.offsetLeft + words.current.offsetWidth : 360;
-      const room = W - SEEN - left;
-      const scale = clamp(Math.min((H - 110) / (RANKS.h + HEAD), (room - 24) / RANKS.w), 0.3, 1.5);
-      const tall = (RANKS.h + HEAD) * scale + 56; // the answer, the ranks, and the line under the figure
-      p = { s: scale, x: left + (room - RANKS.w * scale) / 2, y: (H - tall) / 2 + HEAD * scale };
-    }
-    // The line under the figure needs to know where the ranks stand
-    const at = canvas.current?.parentElement?.style;
-    at?.setProperty('--px', `${p.x}px`);
-    at?.setProperty('--pw', `${RANKS.w * p.s}px`);
-    at?.setProperty('--pb', `${p.y + (RANKS.h + 6) * p.s}px`);
-    return p;
+    const r = room.current!.getBoundingClientRect();
+    const c = canvas.current!.getBoundingClientRect();
+    const scale = clamp(Math.min(r.height / (RANKS.h + HEAD + 6), r.width / RANKS.w), 0.3, 1.25);
+    return { s: scale, x: r.left - c.left + (r.width - RANKS.w * scale) / 2, y: r.bottom - c.top - (RANKS.h + 6) * scale };
   }, []);
   const crew = useCrew(canvas, place, true);
 
@@ -80,8 +82,8 @@ export function Intro() {
     setSays(HELLO);
   }
 
-  // One row of the work list. Pointing at it or tabbing to it slides it out from
-  // under the Work tab and sets the crew to work; pressing it goes to the project.
+  // One row of the work list. Pointing at it or tabbing to it sets the crew to
+  // work; pressing it goes to the project.
   // Touch has no hover, so the first tap shows and the second one goes. The list
   // is written out twice so that it can drift round without a gap; the second
   // copy is for the eye only.
@@ -111,28 +113,65 @@ export function Intro() {
 
   return (
     <div className={s.stage}>
-      <canvas ref={canvas} aria-hidden />
-      <div ref={text} className={s.text}>
-        <div ref={words} className={s.words}>
-          <h1>Nidhi Joshi</h1>
-          <p>AI engineer</p>
-          <Slot what="the intro, in your words" className={s.slot} />
-          {/* Past work, as one line of history: src/data/chapters.ts, the about chapter */}
-          <p className={s.past}>
-            Before this I was an AI/ML engineer at Escarda Technologies in Berlin, from 2023 to 2024, working on weed
-            detection. I have a master&rsquo;s in Information Technology from the University of Stuttgart.
-          </p>
-          <Slot what="how you can be useful to a client" className={s.slot} />
-        </div>
-        <div className={s.work}>
-          <p className={s.lead}>I build AI agents and automations.</p>
-          <div className={s.tuck} data-live={live ? true : undefined}>
-            <div className={s.drift}>
-              {[false, true].map(copy => projects.map(p => row(p, copy)))}
+      {/* The first screen: the words about me, and the ranks with their work */}
+      <div className={s.first}>
+        <canvas ref={canvas} aria-hidden />
+        <div className={s.text}>
+          <div className={s.words}>
+            <div className={s.head}>
+              <h1>Nidhi Joshi</h1>
+              <p className={s.lead}>AI ENGINEER</p>
+              <p className={s.head}>I build AI agents and automations.</p>
+              <button type="button" className={s.cta} onClick={() => openBoard(BOARD.contact)}>Contact me</button>
+            </div>
+            <div className={s.about}>
+              <h2>About me</h2>
+              {ABOUT.map(x => <p key={x}>{x}</p>)}
+            </div>
+          </div>
+          <div className={s.mid}>
+            {/* Empty: the ranks are drawn here, on the canvas behind */}
+            <div ref={room} className={s.room} />
+            <p className={s.says} role="status">{says}</p>
+            <div className={s.work}>
+              <div className={s.tuck} data-live={live ? true : undefined}>
+                <div className={s.drift}>
+                  {[false, true].map(copy => projects.map(p => row(p, copy)))}
+                </div>
+              </div>
             </div>
           </div>
         </div>
-        <p className={s.says} role="status">{says}</p>
+      </div>
+      {/* One scroll down: my journey drawn to scale, and under it what I work with */}
+      <div className={s.side}>
+        <section>
+          <h2>Journey</h2>
+          <div className={s.frame}>
+            <ol className={s.plot}>
+              {JOURNEY.map(j => (
+                <li key={j.years} className={s.span} data-now={j.now || undefined} data-study={j.study || undefined} style={{ '--a': at(j.from), '--b': at(until(j)) } as CSSProperties}>
+                  <span className={s.years}>{j.years}</span>
+                  <span className={s.what}>{j.what}</span>
+                </li>
+              ))}
+              <li className={s.scale} aria-hidden>
+                {TICKS.map(([y, label]) => <span key={label} style={{ '--a': at(y) } as CSSProperties}>{label}</span>)}
+              </li>
+            </ol>
+          </div>
+        </section>
+        <section>
+          <h2>Expertise</h2>
+          <dl className={s.kit}>
+            {SKILLS.map(g => (
+              <div key={g.group}>
+                <dt>{g.group}</dt>
+                <dd>{g.items.map(x => <span key={x}>{x}</span>)}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
       </div>
     </div>
   );
