@@ -1,69 +1,36 @@
-import { useState } from 'react';
-import type { Block } from '../boards/projects';
+import type { Block, Fill, Part } from '../boards/projects';
 import { Slot } from '../boards/Slot';
+import { WIDGET } from '../work/registry';
 import s from './project.module.css';
 
-/** One chapter of the full version. `data-block` is what the index scrolls to. */
-export function BlockView({ block: b }: { block: Block }) {
+// A picture or a clip from the project's folder, or an empty slot where one is still to come
+function FillView({ fill }: { fill: Fill }) {
+  const m = fill.media;
+  if (!m) return <Slot what={fill.what} className={s.gap} />;
+  if (m.video) return <video className={s.picture} src={m.src} aria-label={fill.what} controls muted playsInline preload="metadata" />;
+  // eslint-disable-next-line @next/next/no-img-element -- the pictures are Nidhi's own files, shown as they are
+  return <img className={s.picture} src={m.src} alt={fill.what} loading="lazy" />;
+}
+
+function BlockView({ block: b }: { block: Block }) {
   switch (b.kind) {
-    case 'text':
-      return (
-        <>
-          <section className={s.block} data-block>
-            <h2>{b.title}</h2>
-            <p>{b.text}</p>
-            <Slot what={b.slot} className={s.gap} />
-          </section>
-          {b.aside && <p className={s.aside}>{b.aside}</p>}
-        </>
-      );
-    case 'duo':
-      return (
-        <section className={s.wide} data-block>
-          <h2>{b.title}</h2>
-          <p>{b.text}</p>
-          <div className={s.duo}><Slot what={b.slots[0]} tall /><Slot what={b.slots[1]} tall /></div>
-        </section>
-      );
-    case 'shot':
-      return (
-        <section className={s.wide} data-block>
-          <h2>{b.title}</h2>
-          <Slot what={b.slot} tall className={s.gap} />
-        </section>
-      );
-    case 'nums':
-      return (
-        <section className={s.wide} data-block>
-          <h2>{b.title}</h2>
-          <dl className={s.nums}>{b.nums.map(([value, label]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
-        </section>
-      );
-    case 'models':
-      return (
-        <section className={s.block} data-block>
-          <h2>{b.title}</h2>
-          <p>{b.text}</p>
-          <Models />
-        </section>
-      );
+    case 'text': return <p>{b.text}</p>;
+    case 'list': return <ul className={s.list}>{b.items.map(x => <li key={x}>{x}</li>)}</ul>;
+    case 'nums': return <dl className={s.nums}>{b.nums.map(([value, label]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>;
+    case 'fill': return <FillView fill={b.fill} />;
+    case 'widget': return WIDGET[b.widget];
+    case 'point': return <p className={s.point}>{b.text}</p>;
   }
 }
 
-// Lumen keeps a list of models. The first one that is up answers.
-const MODELS = ['First model', 'Second model', 'Third model'];
-function Models() {
-  const [down, setDown] = useState<boolean[]>([false, false, false]);
-  const answering = down.indexOf(false);
-  return (
-    <div className={s.models}>
-      {MODELS.map((m, i) => (
-        <button key={m} type="button" aria-pressed={down[i]} data-use={i === answering || undefined} data-off={down[i] || undefined}
-          onClick={() => setDown(d => d.map((v, k) => (k === i ? !v : v)))}>
-          {m}<span>{down[i] ? 'down' : i === answering ? 'answers' : 'waiting'}</span>
-        </button>
-      ))}
-      <p role="status">{answering < 0 ? 'All three are down, so nobody answers.' : ''}</p>
+/** What one section holds. With nothing written, it is one empty slot that says what belongs there. */
+export function SectionBody({ parts, slot }: { parts: Part[]; slot: string }) {
+  if (!parts.length) return <Slot what={slot} />;
+  return parts.map(part => (
+    <div key={part.title ?? ''} className={part.title ? s.sub : undefined}>
+      {part.title && <h3>{part.title}</h3>}
+      {part.blocks.map((b, i) => <BlockView key={i} block={b} />)}
+      {!part.blocks.length && <Slot what="this part" className={s.gap} />}
     </div>
-  );
+  ));
 }

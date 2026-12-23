@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portfolio colour palettes</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cabin:wght@400;500;600&family=Libre+Baskerville&display=swap">
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#fff;color:#1a1c1e;font:17px/1.5 Cabin,system-ui,sans-serif;padding:48px clamp(16px,4vw,56px) 96px}
+main{max-width:1200px;margin:auto}
+h1,h2,.name{font-family:"Libre Baskerville",Georgia,serif;font-weight:400}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.2}
+.lede{max-width:62ch;margin-top:12px;color:#4b5054}
+nav{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;margin-top:32px}
+nav a{color:inherit;text-decoration:none;font-size:16px}
+nav a:hover{text-decoration:underline}
+nav a:focus-visible{outline:2px solid #1a1c1e;outline-offset:4px}
+.chip{display:flex;height:56px;margin-bottom:8px;border:1px solid #c9cdd0}
+section{margin-top:88px;scroll-margin-top:24px}
+header{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px 32px;align-items:baseline;margin-bottom:20px}
+h2{font-size:28px;line-height:1.2}
+header span{color:#5b6165}
+.mock{container-type:inline-size;display:flex;aspect-ratio:1440/820;overflow:hidden;background:var(--bg);color:var(--fg);border:1px solid #c9cdd0}
+.spine{flex:0 0 3.9%;display:grid;place-items:center;border-left:1px solid color-mix(in srgb,var(--fg) 22%,transparent);z-index:1}
+.spine.first{border-left:0;border-right:1px solid color-mix(in srgb,var(--fg) 22%,transparent)}
+.spine span{writing-mode:vertical-rl;transform:rotate(180deg);font-size:max(9px,1.05cqw)}
+.wall{flex:1;min-width:0;display:grid;grid-template-columns:12fr 13fr;gap:4cqw;align-items:center;padding:0 0 0 5cqw}
+.name{font-size:6cqw;line-height:1.1;letter-spacing:-.02em}
+.role{margin-top:1.6cqw;font-size:1.65cqw}
+.claim{margin-top:2.4cqw;padding-top:1.6cqw;border-top:1px solid color-mix(in srgb,var(--fg) 25%,transparent);font-size:1.5cqw}
+.claim b{display:inline-grid;place-items:center;min-width:1.7cqw;height:1.7cqw;border-radius:.3cqw;background:var(--accent);color:var(--mark);font-size:.95cqw;font-weight:500}
+.card{margin-top:1.2cqw;padding:1.2cqw;border-radius:.6cqw;background:var(--paper);color:var(--ink);font-size:1.25cqw}
+mark{background:var(--accent);color:var(--mark);padding:.1em .15em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.scene{width:112%;overflow:visible;--pull:0;--p:0}
+.roles{display:grid;grid-template-columns:8fr 4fr 4fr;gap:16px;margin-top:16px}
+.sw{height:72px;border:1px solid #c9cdd0}
+.r2 .sw{height:44px;margin-top:28px}.r3 .sw{height:24px;margin-top:48px}
+h3{margin-top:10px;font-size:17px;font-weight:600}
+code{font:15px/1.5 ui-monospace,Menlo,Consolas,monospace;color:#4b5054}
+.ramp{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:20px;padding:16px 0 0;border-top:1px solid #dfe2e4;list-style:none;font-size:16px}
+.ramp li{display:flex;align-items:center;gap:8px}
+.ramp i{width:20px;height:20px;border:1px solid #c9cdd0}
+#drawing path{fill:var(--bg);stroke:var(--fg);stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+#drawing .faint{fill:none;stroke-opacity:.35}
+#drawing .accent{fill:none;stroke:var(--accent);stroke-width:2}
+#drawing .tick{fill:none;stroke:var(--accent);stroke-width:4}
+#drawing .page path{fill:var(--paper);stroke:var(--ink);stroke-width:1}
+#drawing .page .text{fill:none;stroke-opacity:.5;stroke-width:1.2}
+#drawing .page .quote{fill:none;stroke:var(--accent);stroke-width:5;opacity:clamp(0,(0 - var(--at))*400,1)}
+#drawing .pages .page{opacity:min(clamp(0,(0 - var(--in))*400,1),clamp(0,var(--out)*400,1))}
+#drawing .labels text{fill:var(--fg);font:500 18px/1 Cabin,system-ui,sans-serif;text-anchor:middle}
+#drawing .labels .aside{text-anchor:start}
+#drawing .labels path{stroke-opacity:.5}
+@media(max-width:760px){nav{grid-template-columns:repeat(3,1fr)}header{grid-template-columns:1fr}.roles{grid-template-columns:1fr}.r1 .sw,.r2 .sw,.r3 .sw{margin-top:0}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="drawing" overflow="visible"><defs><clipPath id="left-out"><path d="M109.1 -37.0L-98.7 83.0L86.6 190.0L294.4 70.0Z"></path></clipPath></defs><path d="M-356.8 128.0L-131.6 258.0L-131.6 244.0L-356.8 114.0ZM413.9 -57.0L-131.6 258.0L-131.6 244.0L413.9 -71.0ZM188.8 -201.0L-356.8 114.0L-131.6 244.0L413.9 -71.0Z"></path><path d="M-299.6 127.0L-220.0 173.0L-220.0 143.0L-299.6 97.0ZM291.0 -122.0L-220.0 173.0L-220.0 143.0L291.0 -152.0ZM211.3 -198.0L-299.6 97.0L-220.0 143.0L291.0 -152.0Z"></path><path class="faint" d="M199.2 -191.0L278.9 -145.0M176.7 -178.0L256.3 -132.0M154.1 -165.0L233.8 -119.0M131.6 -152.0L211.3 -106.0M109.1 -139.0L188.8 -93.0M86.6 -126.0L166.3 -80.0M64.1 -113.0L143.8 -67.0M41.6 -100.0L121.2 -54.0M19.1 -87.0L98.7 -41.0M-3.5 -74.0L76.2 -28.0M-26.0 -61.0L53.7 -15.0M-48.5 -48.0L31.2 -2.0M-71.0 -35.0L8.7 11.0M-93.5 -22.0L-13.9 24.0M-116.0 -9.0L-36.4 37.0M-138.6 4.0L-58.9 50.0M-161.1 17.0L-81.4 63.0M-183.6 30.0L-103.9 76.0M-206.1 43.0L-126.4 89.0M-228.6 56.0L-149.0 102.0M-251.1 69.0L-171.5 115.0M-273.7 82.0L-194.0 128.0"></path><g class="pages" style="--move-x:-164.5px;--move-y:95.0px"><g transform="translate(-114.3 36.0)"><g class="page" style="--in:-1.984;--out:0.653"><path d="M-2.6 -29.5L-51.1 -1.5L2.6 29.5L51.1 1.5Z"></path><path class="text" d="M-5.2 -19.0L32.9 3.0M-15.6 -13.0L22.5 9.0M-36.4 -1.0L-13.9 12.0"></path><path class="text" d="M-26.0 -7.0L12.1 15.0"></path><path class="quote" style="--at:-0.500" d="M-26.0 -7.0L12.1 15.0"></path></g></g><g transform="translate(-32.0 -11.5)"><g class="page" style="--in:-1.484;--out:1.153"><path d="M-2.6 -29.5L-51.1 -1.5L2.6 29.5L51.1 1.5Z"></path><path class="text" d="M-5.2 -19.0L32.9 3.0M-15.6 -13.0L22.5 9.0M-36.4 -1.0L-13.9 12.0"></path><path class="text" d="M-26.0 -7.0L12.1 15.0"></path><path class="quote" style="--at:0.000" d="M-26.0 -7.0L12.1 15.0"></path></g></g><g transform="translate(50.2 -59.0)"><g class="page" style="--in:-0.984;--out:1.653"><path d="M-2.6 -29.5L-51.1 -1.5L2.6 29.5L51.1 1.5Z"></path><path class="text" d="M-5.2 -19.0L32.9 3.0M-15.6 -13.0L22.5 9.0M-36.4 -1.0L-13.9 12.0"></path><path class="text" d="M-26.0 -7.0L12.1 15.0"></path><path class="quote" style="--at:0.500" d="M-26.0 -7.0L12.1 15.0"></path></g></g><g transform="translate(132.5 -106.5)"><g class="page" style="--in:-0.484;--out:2.153"><path d="M-2.6 -29.5L-51.1 -1.5L2.6 29.5L51.1 1.5Z"></path><path class="text" d="M-5.2 -19.0L32.9 3.0M-15.6 -13.0L22.5 9.0M-36.4 -1.0L-13.9 12.0"></path><path class="text" d="M-26.0 -7.0L12.1 15.0"></path><path class="quote" style="--at:1.000" d="M-26.0 -7.0L12.1 15.0"></path></g></g><g transform="translate(214.8 -154.0)"><g class="page" style="--in:0.016;--out:2.653"><path d="M-2.6 -29.5L-51.1 -1.5L2.6 29.5L51.1 1.5Z"></path><path class="text" d="M-5.2 -19.0L32.9 3.0M-15.6 -13.0L22.5 9.0M-36.4 -1.0L-13.9 12.0"></path><path class="text" d="M-26.0 -7.0L12.1 15.0"></path><path class="quote" style="--at:1.500" d="M-26.0 -7.0L12.1 15.0"></path></g></g><g transform="translate(297.0 -201.5)"><g class="page" style="--in:0.516;--out:3.153"><path d="M-2.6 -29.5L-51.1 -1.5L2.6 29.5L51.1 1.5Z"></path><path class="text" d="M-5.2 -19.0L32.9 3.0M-15.6 -13.0L22.5 9.0M-36.4 -1.0L-13.9 12.0"></path><path class="text" d="M-26.0 -7.0L12.1 15.0"></path><path class="quote" style="--at:2.000" d="M-26.0 -7.0L12.1 15.0"></path></g></g></g><path d="M133.4 -153.0L213.0 -107.0L213.0 -189.0L133.4 -235.0ZM291.0 -152.0L213.0 -107.0L213.0 -189.0L291.0 -234.0ZM211.3 -280.0L133.4 -235.0L213.0 -189.0L291.0 -234.0Z"></path><path class="faint" d="M278.9 -163.0L225.2 -132.0L225.2 -180.0L278.9 -211.0Z"></path><path class="accent" d="M270.2 -194.0L244.2 -179.0M270.2 -182.0L233.8 -161.0M270.2 -170.0L252.9 -160.0"></path><path d="M-105.7 -15.0L-26.0 31.0L-26.0 -43.0L-105.7 -89.0ZM41.6 -8.0L-26.0 31.0L-26.0 -43.0L41.6 -82.0ZM-38.1 -128.0L-105.7 -89.0L-26.0 -43.0L41.6 -82.0Z"></path><path class="accent" d="M-3.5 -22.0L-3.2 -25.1L-2.6 -28.3L-1.5 -31.6L-0.0 -34.9L1.8 -38.1L3.9 -41.0L6.2 -43.6L8.7 -45.8L11.3 -47.5L13.8 -48.7L16.3 -49.4L18.6 -49.5L20.7 -49.0L22.5 -47.9L24.0 -46.4L25.1 -44.3L25.8 -41.8L26.0 -39.0L25.8 -35.9L25.1 -32.7L24.0 -29.4L22.5 -26.1L20.7 -22.9L18.6 -20.0L16.3 -17.4L13.8 -15.2L11.3 -13.5L8.7 -12.3L6.2 -11.6L3.9 -11.5L1.8 -12.0L-0.0 -13.1L-1.5 -14.6L-2.6 -16.7L-3.2 -19.2ZM0.0 -11.0L-13.0 11.5"></path><path d="M-20.8 58.0L69.3 110.0L69.3 90.0L-20.8 38.0ZM126.4 77.0L69.3 110.0L69.3 90.0L126.4 57.0ZM36.4 5.0L-20.8 38.0L69.3 90.0L126.4 57.0Z"></path><g clip-path="url(#left-out)"><g class="rejected" style="--drop-x:53.7px;--drop-y:31.0px"><g transform="translate(11.3 23.5)" class="page"><path d="M-2.6 -29.5L-51.1 -1.5L2.6 29.5L51.1 1.5Z"></path><path class="text" d="M-5.2 -19.0L32.9 3.0M-15.6 -13.0L22.5 9.0M-36.4 -1.0L-13.9 12.0M-26.0 -7.0L12.1 15.0"></path></g></g></g><path d="M-299.6 97.0L-220.0 143.0L-220.0 95.0L-299.6 49.0ZM-143.8 99.0L-220.0 143.0L-220.0 95.0L-143.8 51.0ZM-223.4 5.0L-299.6 49.0L-220.0 95.0L-143.8 51.0Z"></path><path class="tick" d="M-221.7 50.0m-18 0l12 11l24 -23"></path><g class="labels"><g><path d="M211.3 -280.0v-18"></path><text x="211.3" y="-307.0">Agent writes</text></g><g><path d="M-38.1 -128.0v-18"></path><text x="-38.1" y="-155.0">Second agent checks</text></g><g><path d="M-223.4 5.0v-18"></path><text x="-223.4" y="-22.0">You approve</text></g><text class="aside" x="104" y="142">No source, left out</text></g></symbol></svg>
+<main>
+<h1>Six palettes for the portfolio</h1>
+<p class="lede">Each one has a colour that dominates, one for lines and text, and one that pops out. The highlight appears only on proof: sources, citations and the approval tick. The boards use one colour family, stepping from Intro to Contact to show their order.</p>
+<nav aria-label="Palettes"><a href="#blueprint"><span class="chip"><i style="flex:16;background:#0F1B2D"></i><i style="flex:3;background:#E8EEF5"></i><i style="flex:1;background:#FF9B54"></i></span>1. Blueprint</a><a href="#trace"><span class="chip"><i style="flex:16;background:#141617"></i><i style="flex:3;background:#ECEDEA"></i><i style="flex:1;background:#E9B44C"></i></span>2. Trace</a><a href="#circuit"><span class="chip"><i style="flex:16;background:#0B2427"></i><i style="flex:3;background:#E4F0EE"></i><i style="flex:1;background:#F4C95D"></i></span>3. Circuit</a><a href="#cobalt"><span class="chip"><i style="flex:16;background:#16359E"></i><i style="flex:3;background:#FFFFFF"></i><i style="flex:1;background:#FFD84D"></i></span>4. Cobalt</a><a href="#datasheet"><span class="chip"><i style="flex:16;background:#F6F7F8"></i><i style="flex:3;background:#15191E"></i><i style="flex:1;background:#1F4FD8"></i></span>5. Datasheet</a><a href="#proof"><span class="chip"><i style="flex:16;background:#E3E6E5"></i><i style="flex:3;background:#17191A"></i><i style="flex:1;background:#981B15"></i></span>6. Proof</a></nav>
+<section id="blueprint" style="--bg:#0F1B2D;--fg:#E8EEF5;--accent:#FF9B54;--paper:#E8EEF5;--ink:#0F1B2D;--mark:#0F1B2D">
+  <header><h2>1. Blueprint</h2><p>Your drawings already look like technical drawings, so the colour finally matches them. <span>Risk: navy is common in tech. The drawings have to give it character.</span></p></header>
+  <div class="mock" role="img" aria-label="Landing page in the Blueprint palette">
+    <div class="spine first"><span>Intro</span></div>
+    <div class="wall">
+      <div class="copy">
+        <p class="name">Nidhi<br>Joshi</p>
+        <p class="role">AI engineer. I build agents and automations.</p>
+        <p class="claim">A claim only passes if its quote is really in the source <b>2</b></p>
+        <p class="card">A “grounded” verdict <mark>needs a quote that really occurs in the source text</mark></p>
+      </div>
+      <svg class="scene" viewBox="-385 -310 770 578" aria-hidden="true"><use href="#drawing"/></svg>
+    </div>
+    <div class="spine" style="background:#16273F"><span>Work</span></div><div class="spine" style="background:#1E3452"><span>Blog</span></div><div class="spine" style="background:#274266"><span>Contact</span></div>
+  </div>
+  <div class="roles">
+    <div class="r1"><div class="sw" style="background:#0F1B2D"></div><h3>Dominates</h3><p>Deep navy, about 94% of the page</p><code>#0F1B2D</code></div>
+    <div class="r2"><div class="sw" style="background:#E8EEF5"></div><h3>Supports</h3><p>Lines, text and paper, about 5%</p><code>#E8EEF5</code></div>
+    <div class="r3"><div class="sw" style="background:#FF9B54"></div><h3>Pops out</h3><p>Signal orange, about 1%. Only for proof</p><code>#FF9B54</code></div>
+  </div>
+  <ul class="ramp" aria-label="Board colours in order"><li><i style="background:#0F1B2D"></i>Intro<code>#0F1B2D</code></li><li><i style="background:#16273F"></i>Work<code>#16273F</code></li><li><i style="background:#1E3452"></i>Blog<code>#1E3452</code></li><li><i style="background:#274266"></i>Contact<code>#274266</code></li></ul>
+</section>
+<section id="trace" style="--bg:#141617;--fg:#ECEDEA;--accent:#E9B44C;--paper:#ECEDEA;--ink:#141617;--mark:#141617">
+  <header><h2>2. Trace</h2><p>Reads like the log of an agent’s run. The most “AI engineer” of the six. <span>Risk: dark grey is the most common developer portfolio look.</span></p></header>
+  <div class="mock" role="img" aria-label="Landing page in the Trace palette">
+    <div class="spine first"><span>Intro</span></div>
+    <div class="wall">
+      <div class="copy">
+        <p class="name">Nidhi<br>Joshi</p>
+        <p class="role">AI engineer. I build agents and automations.</p>
+        <p class="claim">A claim only passes if its quote is really in the source <b>2</b></p>
+        <p class="card">A “grounded” verdict <mark>needs a quote that really occurs in the source text</mark></p>
+      </div>
+      <svg class="scene" viewBox="-385 -310 770 578" aria-hidden="true"><use href="#drawing"/></svg>
+    </div>
+    <div class="spine" style="background:#1B1E20"><span>Work</span></div><div class="spine" style="background:#232729"><span>Blog</span></div><div class="spine" style="background:#2C3134"><span>Contact</span></div>
+  </div>
+  <div class="roles">
+    <div class="r1"><div class="sw" style="background:#141617"></div><h3>Dominates</h3><p>Graphite, about 93% of the page</p><code>#141617</code></div>
+    <div class="r2"><div class="sw" style="background:#ECEDEA"></div><h3>Supports</h3><p>Lines, text and paper, about 6%</p><code>#ECEDEA</code></div>
+    <div class="r3"><div class="sw" style="background:#E9B44C"></div><h3>Pops out</h3><p>Amber, about 1%. Only for proof</p><code>#E9B44C</code></div>
+  </div>
+  <ul class="ramp" aria-label="Board colours in order"><li><i style="background:#141617"></i>Intro<code>#141617</code></li><li><i style="background:#1B1E20"></i>Work<code>#1B1E20</code></li><li><i style="background:#232729"></i>Blog<code>#232729</code></li><li><i style="background:#2C3134"></i>Contact<code>#2C3134</code></li></ul>
+</section>
+<section id="circuit" style="--bg:#0B2427;--fg:#E4F0EE;--accent:#F4C95D;--paper:#E4F0EE;--ink:#0B2427;--mark:#0B2427">
+  <header><h2>3. Circuit</h2><p>Circuit-board colours. Closest to the green you have now, but in one family. <span>Risk: it may feel like a small change from today.</span></p></header>
+  <div class="mock" role="img" aria-label="Landing page in the Circuit palette">
+    <div class="spine first"><span>Intro</span></div>
+    <div class="wall">
+      <div class="copy">
+        <p class="name">Nidhi<br>Joshi</p>
+        <p class="role">AI engineer. I build agents and automations.</p>
+        <p class="claim">A claim only passes if its quote is really in the source <b>2</b></p>
+        <p class="card">A “grounded” verdict <mark>needs a quote that really occurs in the source text</mark></p>
+      </div>
+      <svg class="scene" viewBox="-385 -310 770 578" aria-hidden="true"><use href="#drawing"/></svg>
+    </div>
+    <div class="spine" style="background:#123236"><span>Work</span></div><div class="spine" style="background:#1A4146"><span>Blog</span></div><div class="spine" style="background:#235158"><span>Contact</span></div>
+  </div>
+  <div class="roles">
+    <div class="r1"><div class="sw" style="background:#0B2427"></div><h3>Dominates</h3><p>Deep petrol, about 94% of the page</p><code>#0B2427</code></div>
+    <div class="r2"><div class="sw" style="background:#E4F0EE"></div><h3>Supports</h3><p>Lines, text and paper, about 5%</p><code>#E4F0EE</code></div>
+    <div class="r3"><div class="sw" style="background:#F4C95D"></div><h3>Pops out</h3><p>Warm yellow, about 1%. Only for proof</p><code>#F4C95D</code></div>
+  </div>
+  <ul class="ramp" aria-label="Board colours in order"><li><i style="background:#0B2427"></i>Intro<code>#0B2427</code></li><li><i style="background:#123236"></i>Work<code>#123236</code></li><li><i style="background:#1A4146"></i>Blog<code>#1A4146</code></li><li><i style="background:#235158"></i>Contact<code>#235158</code></li></ul>
+</section>
+<section id="cobalt" style="--bg:#16359E;--fg:#FFFFFF;--accent:#FFD84D;--paper:#FFFFFF;--ink:#16359E;--mark:#101F5C">
+  <header><h2>4. Cobalt</h2><p>The boldest. People will remember the colour itself. <span>Risk: the hardest to keep calm, and tiring behind long text.</span></p></header>
+  <div class="mock" role="img" aria-label="Landing page in the Cobalt palette">
+    <div class="spine first"><span>Intro</span></div>
+    <div class="wall">
+      <div class="copy">
+        <p class="name">Nidhi<br>Joshi</p>
+        <p class="role">AI engineer. I build agents and automations.</p>
+        <p class="claim">A claim only passes if its quote is really in the source <b>2</b></p>
+        <p class="card">A “grounded” verdict <mark>needs a quote that really occurs in the source text</mark></p>
+      </div>
+      <svg class="scene" viewBox="-385 -310 770 578" aria-hidden="true"><use href="#drawing"/></svg>
+    </div>
+    <div class="spine" style="background:#1C41B8"><span>Work</span></div><div class="spine" style="background:#2348C6"><span>Blog</span></div><div class="spine" style="background:#2A50D0"><span>Contact</span></div>
+  </div>
+  <div class="roles">
+    <div class="r1"><div class="sw" style="background:#16359E"></div><h3>Dominates</h3><p>Strong blue, about 94% of the page</p><code>#16359E</code></div>
+    <div class="r2"><div class="sw" style="background:#FFFFFF"></div><h3>Supports</h3><p>Lines, text and paper, about 5%</p><code>#FFFFFF</code></div>
+    <div class="r3"><div class="sw" style="background:#FFD84D"></div><h3>Pops out</h3><p>Yellow, about 1%. Only for proof</p><code>#FFD84D</code></div>
+  </div>
+  <ul class="ramp" aria-label="Board colours in order"><li><i style="background:#16359E"></i>Intro<code>#16359E</code></li><li><i style="background:#1C41B8"></i>Work<code>#1C41B8</code></li><li><i style="background:#2348C6"></i>Blog<code>#2348C6</code></li><li><i style="background:#2A50D0"></i>Contact<code>#2A50D0</code></li></ul>
+</section>
+<section id="datasheet" style="--bg:#F6F7F8;--fg:#15191E;--accent:#1F4FD8;--paper:#FFFFFF;--ink:#15191E;--mark:#FFFFFF">
+  <header><h2>5. Datasheet</h2><p>The most formal and the easiest to read, like technical documentation. <span>Risk: the least atmospheric.</span></p></header>
+  <div class="mock" role="img" aria-label="Landing page in the Datasheet palette">
+    <div class="spine first"><span>Intro</span></div>
+    <div class="wall">
+      <div class="copy">
+        <p class="name">Nidhi<br>Joshi</p>
+        <p class="role">AI engineer. I build agents and automations.</p>
+        <p class="claim">A claim only passes if its quote is really in the source <b>2</b></p>
+        <p class="card">A “grounded” verdict <mark>needs a quote that really occurs in the source text</mark></p>
+      </div>
+      <svg class="scene" viewBox="-385 -310 770 578" aria-hidden="true"><use href="#drawing"/></svg>
+    </div>
+    <div class="spine" style="background:#ECEEF1"><span>Work</span></div><div class="spine" style="background:#E1E5E9"><span>Blog</span></div><div class="spine" style="background:#D5DAE0"><span>Contact</span></div>
+  </div>
+  <div class="roles">
+    <div class="r1"><div class="sw" style="background:#F6F7F8"></div><h3>Dominates</h3><p>Cool near-white, about 94% of the page</p><code>#F6F7F8</code></div>
+    <div class="r2"><div class="sw" style="background:#15191E"></div><h3>Supports</h3><p>Lines, text and paper, about 5%</p><code>#15191E</code></div>
+    <div class="r3"><div class="sw" style="background:#1F4FD8"></div><h3>Pops out</h3><p>Cobalt blue, about 1%. Only for proof</p><code>#1F4FD8</code></div>
+  </div>
+  <ul class="ramp" aria-label="Board colours in order"><li><i style="background:#F6F7F8"></i>Intro<code>#F6F7F8</code></li><li><i style="background:#ECEEF1"></i>Work<code>#ECEEF1</code></li><li><i style="background:#E1E5E9"></i>Blog<code>#E1E5E9</code></li><li><i style="background:#D5DAE0"></i>Contact<code>#D5DAE0</code></li></ul>
+</section>
+<section id="proof" style="--bg:#E3E6E5;--fg:#17191A;--accent:#981B15;--paper:#FFFFFF;--ink:#17191A;--mark:#FFFFFF">
+  <header><h2>6. Proof</h2><p>Reads like a marked-up proof: grey page, red pen on what matters. <span>Risk: red can suggest errors, when here it means “checked”.</span></p></header>
+  <div class="mock" role="img" aria-label="Landing page in the Proof palette">
+    <div class="spine first"><span>Intro</span></div>
+    <div class="wall">
+      <div class="copy">
+        <p class="name">Nidhi<br>Joshi</p>
+        <p class="role">AI engineer. I build agents and automations.</p>
+        <p class="claim">A claim only passes if its quote is really in the source <b>2</b></p>
+        <p class="card">A “grounded” verdict <mark>needs a quote that really occurs in the source text</mark></p>
+      </div>
+      <svg class="scene" viewBox="-385 -310 770 578" aria-hidden="true"><use href="#drawing"/></svg>
+    </div>
+    <div class="spine" style="background:#D8DCDA"><span>Work</span></div><div class="spine" style="background:#CDD2D0"><span>Blog</span></div><div class="spine" style="background:#C2C8C5"><span>Contact</span></div>
+  </div>
+  <div class="roles">
+    <div class="r1"><div class="sw" style="background:#E3E6E5"></div><h3>Dominates</h3><p>Pale grey, about 94% of the page</p><code>#E3E6E5</code></div>
+    <div class="r2"><div class="sw" style="background:#17191A"></div><h3>Supports</h3><p>Lines, text and paper, about 5%</p><code>#17191A</code></div>
+    <div class="r3"><div class="sw" style="background:#981B15"></div><h3>Pops out</h3><p>Deep red, about 1%. Only for proof</p><code>#981B15</code></div>
+  </div>
+  <ul class="ramp" aria-label="Board colours in order"><li><i style="background:#E3E6E5"></i>Intro<code>#E3E6E5</code></li><li><i style="background:#D8DCDA"></i>Work<code>#D8DCDA</code></li><li><i style="background:#CDD2D0"></i>Blog<code>#CDD2D0</code></li><li><i style="background:#C2C8C5"></i>Contact<code>#C2C8C5</code></li></ul>
+</section>
+</main></body></html>

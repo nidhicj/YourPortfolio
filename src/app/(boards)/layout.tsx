@@ -3,8 +3,10 @@ import { Hanken_Grotesk } from 'next/font/google';
 import type { ReactNode } from 'react';
 import BoardRail from './BoardRail';
 import { PiecesProvider } from './boards/pieces';
+import { ProjectsProvider } from './boards/projectList';
 import { loadPieces } from './corner/load';
 import { Stage } from './Stage';
+import { loadProjects } from './work/load';
 
 const ui = Hanken_Grotesk({ subsets: ['latin'], variable: '--font-ui' });
 
@@ -17,6 +19,12 @@ export const metadata: Metadata = {
 // The rail is drawn here and not in page.tsx, so it survives a move to a
 // project's address and back. `children` is the project page, or nothing.
 export default function PrototypeLayout({ children }: { children: ReactNode }) {
-  // The Corner board's pieces come from the files in content/corner/
-  return <div className={ui.variable}><PiecesProvider pieces={loadPieces()}><Stage rail={<BoardRail />}>{children}</Stage></PiecesProvider></div>;
+  // The Corner board's pieces come from the files in content/corner/, the projects from the folders in content/work/
+  return (
+    <div className={ui.variable}>
+      <ProjectsProvider projects={loadProjects()}>
+        <PiecesProvider pieces={loadPieces()}><Stage rail={<BoardRail />}>{children}</Stage></PiecesProvider>
+      </ProjectsProvider>
+    </div>
+  );
 }

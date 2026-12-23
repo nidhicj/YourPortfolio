@@ -1,11 +1,12 @@
 'use client';
 
-import { useCallback, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ACTS, autodocSteps } from '../crew/acts';
 import { clamp, RANKS, type Place } from '../crew/Crew';
 import { useCrew } from '../crew/useCrew';
 import { useGo } from '../Stage';
-import { PROJECTS, projectHref, type ProjectId } from './projects';
+import { useProjects } from './projectList';
+import { heldBy, pageOf, type Project } from './projects';
 import { Slot } from './Slot';
 import s from './intro.module.css';
 
@@ -14,7 +15,9 @@ import s from './intro.module.css';
 const SEEN = 293 - 88 + 20;
 
 const HELLO = 'Move closer. They are small, and they work for me.';
-const SAYS: Record<ProjectId, () => ReactNode> = {
+// By the project's folder name in content/work/. A project without a line here
+// says the `says:` line of its project.md, or failing that what it does.
+const SAYS: Partial<Record<string, () => ReactNode>> = {
   lumen: () => 'Three lines of answer. Each one ends with the number of whoever said it first.',
   autodoc: autodocSteps,
   research: () => 'Checking every one of them. Anyone without a source steps out.',
@@ -27,9 +30,12 @@ export function Intro() {
   const text = useRef<HTMLDivElement>(null);
   const words = useRef<HTMLDivElement>(null);
   const go = useGo();
-  const [live, setLive] = useState<ProjectId | null>(null);
+  // Every project has a row here. A collection is only a tile on the wall, so it has none.
+  const all = useProjects();
+  const projects = useMemo(() => all.filter(p => !heldBy(all, p.id).length), [all]);
+  const [live, setLive] = useState<string | null>(null);
   const [says, setSays] = useState<ReactNode>(HELLO);
-  const tapped = useRef<ProjectId | null>(null);
+  const tapped = useRef<string | null>(null);
 
   // The ranks stand between the words and the work list on a wide board, under
   // them on a narrow one. Lumen's answer lines up above the back row, so that
@@ -57,16 +63,16 @@ export function Intro() {
   }, []);
   const crew = useCrew(canvas, place, true);
 
-  function show(id: ProjectId, el: HTMLElement) {
+  function show({ id, says, does }: Project, el: HTMLElement) {
     const c = crew.current;
     if (!c) return;
     // The name itself is the last place the pointer went, for AutoDoc's retelling
     const r = el.getBoundingClientRect();
     const q = canvas.current!.getBoundingClientRect();
     c.trail.push([r.left - q.left + r.width / 2, r.top - q.top + r.height / 2]);
-    c.set(ACTS[id]);
+    c.set(ACTS[id] ?? null);
     setLive(id);
-    setSays(SAYS[id]());
+    setSays(SAYS[id]?.() ?? says ?? `${does}.`);
   }
   function rest() {
     crew.current?.set(null);
@@ -79,27 +85,27 @@ export function Intro() {
   // Touch has no hover, so the first tap shows and the second one goes. The list
   // is written out twice so that it can drift round without a gap; the second
   // copy is for the eye only.
-  const row = (id: ProjectId, name: string, does: string, copy: boolean) => (
+  const row = (p: Project, copy: boolean) => (
     <button
-      key={`${id}${copy ? '-again' : ''}`}
+      key={`${p.id}${copy ? '-again' : ''}`}
       type="button"
       className={s.row}
-      data-live={live === id || undefined}
+      data-live={live === p.id || undefined}
       aria-hidden={copy || undefined}
       tabIndex={copy ? -1 : undefined}
-      onPointerEnter={e => { if (e.pointerType !== 'touch') show(id, e.currentTarget); }}
+      onPointerEnter={e => { if (e.pointerType !== 'touch') show(p, e.currentTarget); }}
       onPointerLeave={e => { if (e.pointerType !== 'touch') rest(); }}
-      onFocus={e => { if (e.currentTarget.matches(':focus-visible')) show(id, e.currentTarget); }}
+      onFocus={e => { if (e.currentTarget.matches(':focus-visible')) show(p, e.currentTarget); }}
       onBlur={rest}
-      onPointerUp={e => { tapped.current = e.pointerType === 'touch' && live !== id ? id : null; }}
+      onPointerUp={e => { tapped.current = e.pointerType === 'touch' && live !== p.id ? p.id : null; }}
       onClick={e => {
-        if (tapped.current === id) { tapped.current = null; show(id, e.currentTarget); return; }
+        if (tapped.current === p.id) { tapped.current = null; show(p, e.currentTarget); return; }
         rest();
-        go(projectHref(id));
+        go(pageOf(p));
       }}
     >
-      <b>{name}</b>
-      <span>{does}</span>
+      <b>{p.name}</b>
+      <span>{p.does}</span>
     </button>
   );
 
@@ -122,7 +128,7 @@ export function Intro() {
           <p className={s.lead}>I build AI agents and automations.</p>
           <div className={s.tuck} data-live={live ? true : undefined}>
             <div className={s.drift}>
-              {[false, true].map(copy => PROJECTS.map(p => row(p.id, p.name, p.does, copy)))}
+              {[false, true].map(copy => projects.map(p => row(p, copy)))}
             </div>
           </div>
         </div>

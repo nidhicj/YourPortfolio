@@ -1,43 +1,51 @@
 'use client';
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useGo } from '../Stage';
-import { PROJECTS, projectHref, type Project, type ProjectId } from './projects';
-import { MARK, RUN } from './Proofs';
+import { DRAWING } from '../work/drawings';
+import { Fan, Frame, WINDOW } from '../work/windows';
+import { useProjects } from './projectList';
+import { heldBy, onWall, projectHref, type Project } from './projects';
 import { useCovered } from './useCovered';
 import s from './work.module.css';
 
-// The wall is laid in rows of 3, 4, 3, 4, and has one cell per project: a new
-// project in projects.ts gets its cell here without any other change.
-const ROWS = [3, 4, 3, 4];
+// The wall is a grid of cells of one size, and has one cell per project: a new
+// folder in content/work/ gets its cell here without any other change. The
+// projects of a collection share its one cell.
 
-const clip = (name: string) => <video src={`/prototype/${name}.mp4`} poster={`/prototype/${name}.webp`} muted loop playsInline preload="none" />;
-const ART: Record<ProjectId, ReactNode> = {
-  lumen: clip('lumen-cut'),
-  autodoc: clip('autodoc-cut'),
-  research: <Claims />,
-  checkin: <Ticks />,
-  mapper: clip('projection-mapper'),
-};
-
-function rows(): Project[][] {
-  const out: Project[][] = [];
-  for (let i = 0, k = 0; i < PROJECTS.length; k++) {
-    const n = ROWS[k % ROWS.length];
-    out.push(PROJECTS.slice(i, i + n));
-    i += n;
+// What a cell shows: one product window, in the frame every cell shares. The
+// window is the one the project asks for, or its clip or picture in that
+// frame. A collection shows the windows of its projects, fanned out. A
+// project with only a drawing shows that, and one with nothing is left in its
+// ground colour.
+function Art({ p, held }: { p: Project; held: Project[] }) {
+  if (p.window) {
+    const w = WINDOW[p.window];
+    return <Frame title={w.title} dark={w.dark}>{w.body}</Frame>;
   }
-  return out;
+  if (p.tile) {
+    return (
+      <Frame title={p.name} dark={!!p.ink} bare>
+        {p.tile.video
+          ? <video src={p.tile.src} poster={p.tile.poster} muted loop playsInline preload="none" />
+          // eslint-disable-next-line @next/next/no-img-element -- the pictures are Nidhi's own files, shown as they are
+          : <img src={p.tile.src} alt="" loading="lazy" />}
+      </Frame>
+    );
+  }
+  if (p.drawing) return DRAWING[p.drawing];
+  return held.length > 0 ? <Fan held={held} /> : null;
 }
-const WALL = rows();
 
 export function Work() {
   const wall = useRef<HTMLDivElement>(null);
   const go = useGo();
   const covered = useCovered(wall);
-  const [open, setOpen] = useState<ProjectId>(PROJECTS[0].id);
+  const all = useProjects();
+  const projects = useMemo(() => onWall(all), [all]);
+  const [open, setOpen] = useState<string>(); // the cell being pointed at
 
-  // Only the open cell plays, and only while the board can be seen
+  // Only the cell being pointed at plays, and only while the board can be seen
   useEffect(() => {
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     wall.current!.querySelectorAll<HTMLElement>('[data-id]').forEach(cell => {
@@ -52,60 +60,36 @@ export function Work() {
     <div className={s.work}>
       <h2>Work</h2>
       <div ref={wall} className={s.wall}>
-        {WALL.map((row, r) => (
-          <div key={r} className={s.row}>
-            {row.map(p => (
-              // Pointing at a cell opens it (it grows and plays); pressing the open cell opens the project
-              <button
-                key={p.id}
-                type="button"
-                className={s.cell}
-                data-id={p.id}
-                data-open={p.id === open || undefined}
-                style={{ '--ground': p.ground } as CSSProperties}
-                onPointerEnter={e => { if (e.pointerType !== 'touch') setOpen(p.id); }}
-                onFocus={e => { if (e.currentTarget.matches(':focus-visible')) setOpen(p.id); }}
-                onClick={e => { if (p.id === open) go(projectHref(p.id), e.currentTarget); else setOpen(p.id); }}
-              >
-                <span className={s.art} aria-hidden>{ART[p.id]}</span>
-                <span className={s.label}><b>{p.name}</b> <span>{p.does}</span></span>
-              </button>
-            ))}
-          </div>
+        {projects.map(p => ({ p, held: heldBy(all, p.id) })).map(({ p, held }) => (
+          // Pointing at a cell brings it forward, and its clip plays, until the pointer leaves; pressing a cell opens the project
+          <button
+            key={p.id}
+            type="button"
+            className={s.cell}
+            data-id={p.id}
+            data-open={p.id === open || undefined}
+            style={{ '--ground': p.wall ?? p.ground } as CSSProperties}
+            onPointerEnter={e => { if (e.pointerType !== 'touch') setOpen(p.id); }}
+            onPointerLeave={() => setOpen(undefined)}
+            onFocus={e => { if (e.currentTarget.matches(':focus-visible')) setOpen(p.id); }}
+            onBlur={() => setOpen(x => (x === p.id ? undefined : x))}
+            onClick={e => go(projectHref(p.id), e.currentTarget)}
+          >
+            <span className={s.art} aria-hidden><Art p={p} held={held} /></span>
+            {/* A collection says how many projects are behind its tile */}
+            {held.length > 0 && (
+              <span className={s.count}>
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" aria-hidden>
+                  <rect x="1.75" y="5.75" width="9.5" height="8.5" rx="1.5" />
+                  <path d="M4.75 3.25v-.5a1 1 0 0 1 1-1h7.5a1 1 0 0 1 1 1v6.5a1 1 0 0 1-1 1h-.5" />
+                </svg>
+                {held.length} projects
+              </span>
+            )}
+            <span className={s.label}><b>{p.name}</b> <span>{p.does}</span></span>
+          </button>
         ))}
       </div>
     </div>
-  );
-}
-
-// ─── Research Agent: the 14 claims of one recorded run, each with its verdict ──
-const VERDICTS = [
-  ...Array<'matched'>(RUN.matched).fill('matched'),
-  ...Array<'partial'>(RUN.partial).fill('partial'),
-  ...Array<'unchecked'>(RUN.unchecked).fill('unchecked'),
-];
-function Claims() {
-  return (
-    <svg viewBox="0 0 560 320" preserveAspectRatio="xMidYMid slice" fill="none">
-      {VERDICTS.map((v, i) => (
-        <g key={i} transform={`translate(${50 + (i % 7) * 68} ${62 + Math.floor(i / 7) * 100})`}>
-          <rect width="56" height="86" rx="4" fill={v === 'matched' ? '#cfe5db' : '#fff'} />
-          <path transform="translate(16 30)" d={MARK[v]} stroke={v === 'matched' ? '#1f6256' : '#59645f'} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-        </g>
-      ))}
-    </svg>
-  );
-}
-
-// ─── Check-in Agent: a stretch of the day, one mark per chance to run ────────
-function Ticks() {
-  const NOW = 37;
-  return (
-    <svg viewBox="0 0 560 320" preserveAspectRatio="xMidYMid slice">
-      {Array.from({ length: 60 }, (_, i) => {
-        const tall = i === NOW ? 140 : i % 4 ? 54 : 74;
-        return <rect key={i} x={12 + i * 9} y={230 - tall} width="4" height={tall} rx="1" fill={i === NOW ? '#1f6256' : i < NOW ? '#7d6a33' : '#c8b98f'} />;
-      })}
-    </svg>
   );
 }

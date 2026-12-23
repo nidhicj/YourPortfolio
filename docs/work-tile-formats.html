@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Work wall: three tile formats, all eleven projects</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --ink: #1d2523; --soft: #59645f; --wall-2: #f1f4f2; --paper: #fff; --line: #d5dcd8; --live: #1f6256; --ease: cubic-bezier(0.22, 0.8, 0.24, 1); --text-s: 15px; --text: 17px; --text-xl: 26px; }
+  * { box-sizing: border-box; margin: 0; }
+  body { font: 400 var(--text-s)/1.5 'Hanken Grotesk', system-ui, sans-serif; color: var(--ink); background: var(--wall-2); }
+  button { font: inherit; color: inherit; border: 0; padding: 0; background: none; cursor: pointer; text-align: left; }
+  button:focus-visible { outline: 2px solid var(--live); outline-offset: 3px; border-radius: 4px; }
+
+  /* Mockup controls. Not part of the design. */
+  .mock { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; padding: 8px 24px; background: var(--ink); color: #b9c6c0; }
+  .mock div { display: flex; flex-wrap: wrap; gap: 4px; }
+  .mock button { padding: 2px 12px; border-radius: 6px; color: #b9c6c0; }
+  .mock button[aria-pressed='true'] { background: #e6eeea; color: var(--ink); }
+  .mock :focus-visible { outline-color: #e6eeea; }
+  .note { max-width: 1320px; margin: 18px auto 0; padding: 0 32px; color: var(--soft); }
+  .note b { color: var(--ink); font-weight: 600; }
+
+  .page { max-width: 1320px; margin: 0 auto; padding: 22px 32px 80px; }
+  h2 { font-size: var(--text-xl); font-weight: 500; line-height: 1.2; }
+  h3 { margin: 30px 0 12px; font-size: var(--text-s); font-weight: 600; color: var(--soft); }
+
+  /* One tile, as on the site: a white card, the picture in a mat, the title underneath */
+  .wall { margin-top: 18px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .slot { min-width: 0; display: flex; flex-direction: column; }
+  .cell { position: relative; display: flex; flex-direction: column; padding: 22px 22px 0; border: 2px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--paper); transition: border-color 0.2s; }
+  .cell:hover { border-color: var(--soft); }
+  .art { position: relative; aspect-ratio: 4 / 3; border-radius: 4px; overflow: hidden; background: var(--ground, var(--line)); }
+  .art > div { position: absolute; inset: 0; }
+  .art :is(video, svg, img) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+  .label { padding: 11px 3px 13px; font-size: var(--text); line-height: 1.35; }
+  .label b { display: block; font-weight: 600; }
+  .label span { display: block; font-size: var(--text-s); color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .count { position: absolute; top: 30px; right: 30px; z-index: 2; padding: 2px 9px; border-radius: 6px; background: var(--paper); box-shadow: 0 0 0 1px var(--line); font-size: 13px; font-weight: 500; line-height: 1.6; }
+  .tag { margin-top: 5px; padding-left: 4px; min-height: 39px; font-size: 13px; line-height: 1.5; color: var(--soft); }
+  .tag::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: #c9a13b; }
+  .tag[data-real]::before { background: var(--live); }
+
+  /* Which picture shows in which mode */
+  .art > div { display: none; }
+  body[data-mode='now'] .m-now, body[data-mode='3'] .m-now, body[data-mode='1'] .m-win, body[data-mode='1p'] .m-win2, body[data-mode='2'] .m-draw { display: block; }
+  body:not([data-mode='1'], [data-mode='1p']) .tag { display: none; }
+  body:not([data-mode='1p']) .foot { display: none; }
+  body:is([data-mode='now'], [data-mode='3']) .art { background: var(--raw, var(--ground)); }
+  .stack i { position: absolute; top: 50%; left: 50%; width: 42%; aspect-ratio: 16 / 10; border-radius: 4px; background: var(--g); box-shadow: 0 0 0 2px var(--paper); translate: calc(-50% + var(--at) * 26%) calc(-50% - var(--at) * 22%); }
+
+  /* Now: the wall as it is today. Rows of 3 and 4, and the tile under the pointer grows. */
+  body[data-mode='now'] .wall { display: flex; flex-wrap: wrap; height: 760px; }
+  body[data-mode='now'] .cell { flex: 1; }
+  body[data-mode='now'] .slot { flex: 1 1 0; height: calc(50% - 7px); transition: flex-grow 0.5s var(--ease); }
+  body[data-mode='now'] .slot:nth-child(-n+3) { flex-basis: 30%; }
+  body[data-mode='now'] .slot:nth-child(n+4) { flex-basis: 20%; }
+  body[data-mode='now'] .slot:hover { flex-grow: 2.4; }
+  body[data-mode='now'] .art { aspect-ratio: auto; flex: 1; min-height: 0; }
+  body[data-mode='now'] .inside { display: none; }
+
+  /* 1. The product window: the same frame on every tile */
+  .win { position: absolute; left: 9%; right: 9%; top: 12%; bottom: -8%; display: flex; flex-direction: column; border-radius: 7px 7px 0 0; overflow: hidden; background: #fff; color: var(--ink); font-size: 11.5px; line-height: 1.4; box-shadow: 0 0 0 1px rgba(29, 37, 35, 0.07), 0 14px 26px -12px rgba(29, 37, 35, 0.35); transition: translate 0.4s var(--ease); }
+  .cell:hover .win { translate: 0 -4px; }
+  .win header { flex: none; display: flex; align-items: center; gap: 6px; height: 22px; padding: 0 10px; border-bottom: 1px solid #e6ebe8; font-size: 10.5px; color: var(--soft); }
+  .win header::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--live); }
+  .win.dark { background: #161c1a; color: #dfe8e3; }
+  .win.dark header { border-color: #2a3330; color: #9aa8a2; }
+  .win.dark header::before { background: #6fc3a8; }
+  .b { flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; gap: 8px; padding: 11px 12px 30px; }
+  .k { font-size: 12.5px; font-weight: 600; line-height: 1.3; }
+  .bar { display: block; height: 5px; border-radius: 3px; background: #e3e9e6; }
+  .chip { display: inline-block; padding: 0 6px; border-radius: 4px; font-size: 10px; font-weight: 600; line-height: 1.6; white-space: nowrap; background: #cfe5db; color: #1f6256; }
+  .chip.warn { background: #f1e8d0; color: #6b5a22; }
+  .chip.mute { background: #eceff0; color: #59645f; }
+  .line { display: flex; align-items: center; gap: 8px; }
+  .line .bar { flex: 1; }
+  .line > span:first-child { flex: 1; min-width: 0; }
+  .btn { display: inline-block; padding: 1px 9px; border-radius: 5px; box-shadow: 0 0 0 1px var(--line); font-size: 10.5px; font-weight: 600; }
+  .btn.on { background: var(--live); color: #fff; box-shadow: none; }
+  .q { align-self: flex-end; padding: 3px 9px; border-radius: 8px; background: #2a3330; }
+  .cite { display: inline-block; padding: 0 4px; border-radius: 3px; background: #2a3330; color: #9fd8c4; font-size: 9.5px; font-weight: 600; }
+  .num { display: inline-grid; place-items: center; width: 17px; height: 17px; margin-right: 6px; border-radius: 50%; background: #cfe5db; color: #1f6256; font-size: 10.5px; }
+  .shot { flex: 1; min-height: 40px; border-radius: 4px; box-shadow: 0 0 0 1px #e6ebe8; background: url(../public/prototype/autodoc-cut.webp) -150px -206px / 600px auto no-repeat; }
+  .cols { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; align-items: end; }
+  .cols div { display: flex; flex-direction: column; gap: 4px; height: 100%; justify-content: flex-end; font-size: 10.5px; color: var(--soft); }
+  .cols i { display: block; border-radius: 3px 3px 0 0; background: #cfe5db; }
+  .field { flex: 1; padding: 1px 7px; border-radius: 4px; box-shadow: 0 0 0 1px var(--line); font-size: 10px; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fan .mini { position: absolute; top: 58%; left: 46%; width: 50%; aspect-ratio: 4 / 3; border-radius: 5px; overflow: hidden; background: #fff; box-shadow: 0 0 0 1px rgba(29, 37, 35, 0.07), 0 8px 16px -8px rgba(29, 37, 35, 0.35); translate: calc(-50% + var(--at) * 22%) calc(-50% - var(--at) * 16%); font-size: 9.5px; color: var(--soft); }
+  .fan .mini b { display: block; padding: 3px 7px; font-weight: 500; white-space: nowrap; border-bottom: 1px solid #e6ebe8; }
+  .fan .mini i { display: block; height: 100%; background: var(--g); }
+
+  /* 1+. The same window, with fixed places for what goes in and what comes out,
+     grounds of one lightness, the whole line of what it does, and one fact underneath */
+  body[data-mode='1p'] .cell { flex: 1; }
+  body[data-mode='1p'] .art { aspect-ratio: 5 / 4; background: oklch(0.93 0.028 var(--h)); }
+  body[data-mode='1p'] .label { padding-bottom: 9px; }
+  body[data-mode='1p'] .label span { white-space: normal; min-height: 3em; }
+  .foot { display: flex; justify-content: space-between; gap: 12px; margin: 0 3px; padding: 8px 0 12px; border-top: 1px solid var(--line); font-size: 13px; line-height: 1.4; color: var(--soft); }
+  .foot b { font-weight: 500; color: var(--ink); text-align: right; }
+  .foot > * { white-space: nowrap; }
+  .w2 { left: 7%; right: 7%; top: 10%; }
+  .w2 small { display: block; font-size: 9.5px; line-height: 1.3; color: var(--soft); }
+  .w2.dark small { color: #8b9a94; }
+  .w2 .in { flex: none; padding: 6px 12px 7px; background: #f4f6f5; border-bottom: 1px solid #e6ebe8; }
+  .w2.dark .in { background: #1e2623; border-color: #2a3330; }
+  .w2 .in p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
+  .w2 .out { flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; gap: 7px; padding: 7px 12px 30px; }
+  .w2 .out > small { margin-bottom: -3px; }
+  .w2 .out.full { padding: 0; }
+  .w2 .out.full small { position: absolute; z-index: 1; top: 7px; left: 12px; }
+  /* A collection is two tiles wide and shows each of its projects as its own small window */
+  body[data-mode='1p'] .slot.wide { grid-column: span 2; }
+  body[data-mode='1p'] .slot.wide .art { aspect-ratio: auto; flex: 1; }
+  body[data-mode='1p'] .slot.wide .count { display: none; }
+  .set { position: absolute; left: 4%; right: 4%; top: 10%; bottom: -8%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .set .win { position: static; font-size: 10px; }
+  .set .in, .set .out { padding-left: 9px; padding-right: 9px; }
+  .set .in p { white-space: normal; }
+  .set .out p { font-weight: 600; font-size: 10.5px; line-height: 1.35; }
+
+  @media (max-width: 1000px) { .wall { grid-template-columns: repeat(2, minmax(0, 1fr)); } .set { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (prefers-reduced-motion: reduce) { .slot, .win { transition: none; } }
+</style>
+</head>
+<body data-mode="1">
+
+<div class="mock">
+  <span>Mockup. Tile format:</span>
+  <div id="modes">
+    <button data-m="now">Now</button>
+    <button data-m="1">1. Product windows</button>
+    <button data-m="1p">1+. Windows, improved</button>
+    <button data-m="2">2. Drawn, one style</button>
+    <button data-m="3">3. Same media, one shape</button>
+  </div>
+</div>
+<p class="note" id="note"></p>
+
+<div class="page">
+  <h2>Work</h2>
+  <div class="wall" id="wall"></div>
+  <div class="inside">
+    <h3>Inside Automations (its four projects open from the tile)</h3>
+    <div class="wall" id="inside"></div>
+  </div>
+</div>
+
+<script>
+const P = '../public/prototype/';
+const svg = inner => `<svg viewBox="0 0 240 180" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#1f6256" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
+const soft = (x1, x2, y) => `<path d="M${x1} ${y}H${x2}" stroke="#b9c6c0"/>`;
+const clip = (name, dark) => `<video src="${P}${name}.mp4" poster="${P}${name}.webp" muted loop playsinline preload="none"></video>`;
+const win = (title, body, dark) => `<div class="win${dark ? ' dark' : ''}"><header>${title}</header><div class="b">${body}</div></div>`;
+const line = (w, chip, kind = '') => `<p class="line"><i class="bar" style="max-width:${w}%"></i><span class="chip ${kind}">${chip}</span></p>`;
+
+// The two drawings the wall has today, redrawn from src/app/(boards)/work/drawings.tsx
+const claims = `<svg viewBox="0 0 560 320" preserveAspectRatio="xMidYMid slice" fill="none">${Array.from({ length: 14 }, (_, i) => `<g transform="translate(${50 + i % 7 * 68} ${62 + Math.floor(i / 7) * 100})"><rect width="56" height="86" rx="4" fill="${i < 7 ? '#cfe5db' : '#fff'}"/><path transform="translate(16 30)" d="${i < 7 ? 'M4 13l5 5L20 7' : 'M5 12h14'}" stroke="${i < 7 ? '#1f6256' : '#59645f'}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g>`).join('')}</svg>`;
+const ticks = `<svg viewBox="0 0 560 320" preserveAspectRatio="xMidYMid slice">${Array.from({ length: 60 }, (_, i) => { const t = i === 37 ? 140 : i % 4 ? 54 : 74; return `<rect x="${12 + i * 9}" y="${230 - t}" width="4" height="${t}" rx="1" fill="${i === 37 ? '#1f6256' : i < 37 ? '#7d6a33' : '#c8b98f'}"/>`; }).join('')}</svg>`;
+
+const KIDS = [['Email Outreach', '#f0e4dd'], ['Timesheet Checks', '#e5e3ee'], ['Confluence Move', '#dde9ec'], ['Lead Finder', '#ebe9d6']];
+
+// tag: what the window in format 1 is made of. real = a capture that exists today.
+const PROJECTS = [
+  { name: 'Health Coach Platform', does: 'Gives a health coach their evenings back', ground: '#e6ebe3', tag: 'Stand-in. Needs a capture of the coach\'s screen',
+    now: '',
+    win: win('Session summary', `<p class="k">AI draft <span class="chip warn">Waiting for you</span></p><i class="bar" style="width:94%"></i><i class="bar" style="width:80%"></i><i class="bar" style="width:88%"></i><p><span class="btn on">Approve</span> <span class="btn">Edit</span></p>`),
+    draw: svg(`<rect x="72" y="38" width="96" height="104" rx="6" fill="#fff" stroke="none"/>${soft(88, 152, 60)}${soft(88, 144, 76)}${soft(88, 150, 92)}${soft(88, 126, 108)}<circle cx="164" cy="134" r="17" fill="#1f6256" stroke="none"/><path d="M156 134l6 6 10-11" stroke="#fff"/>`) },
+  { name: 'Lumen', does: 'Answers questions about your documents', ground: '#dfe7e3', raw: '#17201d', real: 1, tag: 'Words taken from the real capture, set again at tile size',
+    now: clip('lumen-cut'),
+    win: win('Lumen', `<p class="q">Explain the thesis in layman's terms</p><p>The thesis investigates how to recognize human emotions when a person is wearing a face mask <span class="cite">[2]</span>. Masks hide parts of the face <span class="cite">[2]</span> <span class="cite">[3]</span></p>`, true),
+    draw: svg(`<rect x="46" y="42" width="72" height="96" rx="6" fill="#fff" stroke="none"/>${soft(60, 104, 62)}${soft(60, 98, 78)}${soft(60, 104, 94)}<rect x="104" y="76" width="92" height="52" rx="9" fill="#fff"/><rect x="116" y="90" width="20" height="12" rx="3" fill="#cfe5db" stroke="none"/>${soft(144, 182, 96)}${soft(116, 170, 114)}`) },
+  { name: 'AutoDoc', does: 'Writes the guide while you do the task', ground: '#dfe6ee', real: 1, tag: 'Step text and screenshot from the real capture',
+    now: clip('autodoc-cut'),
+    win: win('Guide', `<p class="k"><span class="num">3</span>Type your entry into the text area</p><div class="shot"></div>`),
+    draw: svg(`<path d="M52 56v40l11-9 7 16 8-4-7-15h14z" fill="#1f6256" stroke="none"/><rect x="108" y="42" width="90" height="96" rx="6" fill="#fff" stroke="none"/>${[64, 90, 116].map(y => `<circle cx="124" cy="${y}" r="6" fill="#cfe5db" stroke="none"/>${soft(138, 184, y)}`).join('')}`) },
+  { name: 'Research Agent', does: 'Reads up on a topic and checks its claims', ground: '#e3ebe6', tag: 'Stand-in. Numbers are from the recorded run; needs a capture of a digest',
+    now: claims,
+    win: win('Digest', `<p class="k">14 claims, each held against its source</p>${line(100, '7 backed by a quote')}${line(82, '4 partly', 'warn')}${line(64, '3 not checked', 'mute')}`),
+    draw: svg(`${[46, 98, 150].map((x, i) => `<rect x="${x}" y="52" width="44" height="76" rx="5" fill="${i < 2 ? '#cfe5db' : '#fff'}" stroke="none"/><path d="${i < 2 ? `M${x + 13} 91l7 7 12-14` : `M${x + 14} 90h16`}"${i < 2 ? '' : ' stroke="#59645f"'}/>`).join('')}`) },
+  { name: 'Check-in Agent', does: 'Sends emails on time and reads the replies', ground: '#f1e8d0', tag: 'Stand-in. Needs a capture of a sent email and its reply',
+    now: ticks,
+    win: win('Check-in', `<p class="line"><span class="k">Daily check-in</span><span class="chip">Sent on time</span></p><i class="bar" style="width:86%"></i><i class="bar" style="width:62%"></i><p class="line"><span class="k">Reply</span><span class="chip">Read and filed</span></p><i class="bar" style="width:74%"></i>`),
+    draw: svg(Array.from({ length: 21 }, (_, i) => `<rect x="${38 + i * 8}" y="${i === 13 ? 50 : i % 4 ? 96 : 84}" width="3.5" height="${i === 13 ? 80 : i % 4 ? 34 : 46}" rx="1" stroke="none" fill="${i === 13 ? '#1f6256' : i < 13 ? '#7d6a33' : '#c8b98f'}"/>`).join('')) },
+  { name: 'Projection Mapper', does: 'Fits video onto uneven walls', ground: '#e6e4ec', raw: '#1c1b21', real: 1, tag: 'The real clip, in the shared frame. Plays when pointed at',
+    now: clip('projection-mapper'),
+    win: `<div class="win dark"><header>Projection Mapper</header><div class="b" style="padding:0">${clip('projection-mapper')}</div></div>`,
+    draw: svg(`<path d="M50 50L190 40l-5 100L55 128z" fill="#fff"/><path d="M85 47.5l2.5 83.5M120 45v89M155 42.5l-2.5 94.5M51.7 76l136.6-2.7M53.3 102l133.4 4.7" stroke-width="1.5"/>`) },
+  { name: 'Automations', does: 'Routine work taken off a team, for clients', ground: '#e9eeeb', count: 1, tag: 'Its four projects, each in its own small window',
+    now: `<div class="stack" style="position:absolute;inset:0">${KIDS.map(([, g], i) => `<i style="--g:${g};--at:${i - 1.5}"></i>`).join('')}</div>`,
+    win: `<div class="fan">${KIDS.map(([n, g], i) => `<div class="mini" style="--g:${g};--at:${i - 1.5}"><b>${n}</b><i></i></div>`).join('')}</div>`,
+    draw: svg(`<path d="M52 90h136" stroke="#b9c6c0"/>${[40, 86, 132, 178].map(x => `<rect x="${x}" y="76" width="28" height="28" rx="5" fill="#fff" stroke="none"/>`).join('')}<path d="M186 90l5 5 9-10"/>`) },
+  { kid: 1, name: 'Email Outreach', does: 'Sends a sales team\'s outreach emails and shows who read them', ground: '#f0e4dd', tag: 'Stand-in. Needs a capture of the results page, with demo figures',
+    now: '',
+    win: win('Outreach results', `<div class="cols"><div><i style="height:78%"></i>Opened</div><div><i style="height:46%"></i>Clicked</div><div><i style="height:16%;background:#f1e8d0"></i>Bounced</div></div>`),
+    draw: svg(`<rect x="62" y="52" width="110" height="74" rx="6" fill="#fff" stroke="none"/><path d="M64 58l53 36 53-36"/><circle cx="170" cy="124" r="17" fill="#1f6256" stroke="none"/><path d="M159 124c6-9 16-9 22 0-6 9-16 9-22 0z" stroke="#fff" stroke-width="2"/><circle cx="170" cy="124" r="2.5" fill="#fff" stroke="none"/>`) },
+  { kid: 1, name: 'Timesheet Checks', does: 'Checks everyone\'s timesheet and reminds only the people who need it', ground: '#e5e3ee', tag: 'Stand-in. Needs a capture of one reminder email, with demo entries',
+    now: '',
+    win: win('Timesheet reminder', `<p class="k">Two things to fix this week</p>${line(88, 'Hours short', 'warn')}${line(70, 'No contract number', 'warn')}<i class="bar" style="width:54%"></i>`),
+    draw: svg(Array.from({ length: 15 }, (_, i) => `<rect x="${47 + i % 5 * 30}" y="${52 + Math.floor(i / 5) * 27}" width="24" height="21" rx="4" stroke="none" fill="${i === 7 ? '#1f6256' : '#fff'}"/>`).join('')) },
+  { kid: 1, name: 'Confluence Move', does: 'Moves a team\'s pages and files from one Confluence site to another', ground: '#dde9ec', tag: 'Stand-in. Needs a capture of a finished run',
+    now: '',
+    win: win('Confluence Move', `<p class="k">Pages and files, moved across</p>${line(92, 'Moved')}${line(76, 'Moved')}${line(84, 'Already there', 'mute')}`),
+    draw: svg(`<rect x="42" y="48" width="62" height="84" rx="6" fill="#fff" stroke="none"/><rect x="136" y="48" width="62" height="84" rx="6" fill="#fff" stroke="none"/>${soft(54, 92, 68)}${soft(54, 86, 84)}${soft(54, 92, 100)}${soft(148, 186, 68)}${soft(148, 180, 84)}${soft(148, 186, 100)}<path d="M110 90h20m-7-7l7 7-7 7"/>`) },
+  { kid: 1, name: 'Lead Finder', does: 'Turns a search on Google Maps into a list of businesses with contact details', ground: '#ebe9d6', tag: 'Stand-in. Needs a capture of the search screen, with demo results',
+    now: '',
+    win: win('Lead Finder', `<p class="line"><span class="field">Kind of business</span><span class="field">Where</span></p><p class="line" style="font-size:10px;color:var(--soft)"><span>Name</span><span>Phone</span><span>Email</span></p>${[90, 76, 84].map(w => `<i class="bar" style="width:${w}%"></i>`).join('')}<p><span class="btn on">Download</span></p>`),
+    draw: svg(`<path d="M70 122c-15-19-23-30-23-43a23 23 0 0 1 46 0c0 13-8 24-23 43z" fill="#1f6256" stroke="none"/><circle cx="70" cy="78" r="8" fill="#fff" stroke="none"/><rect x="110" y="48" width="90" height="84" rx="6" fill="#fff" stroke="none"/>${soft(122, 188, 68)}${soft(122, 188, 86)}${soft(122, 188, 104)}`) },
+];
+
+// 1+: for each project, its hue, what kind of thing it is, one fact from its Results, what goes in, what comes out
+const win2 = (title, i, out, o = {}) => `<div class="win w2${o.dark ? ' dark' : ''}"><header>${title}</header><div class="in"><small>Goes in</small><p>${i}</p></div><div class="out${o.full ? ' full' : ''}"><small>Comes out</small>${out}</div></div>`;
+const MORE = {
+  'Health Coach Platform': { h: 140, kind: 'Client app', fact: 'One engineer, end to end', in: 'A session with a client',
+    out: `<p class="k">Summary drafted <span class="chip warn">Waiting for you</span></p><i class="bar" style="width:94%"></i><i class="bar" style="width:80%"></i><p><span class="btn on">Approve</span> <span class="btn">Edit</span></p>` },
+  'Lumen': { h: 178, dark: 1, kind: 'AI tool', fact: 'First version online in 2 days', in: 'Explain the thesis in layman\'s terms',
+    out: `<p>The thesis investigates how to recognize human emotions when a person is wearing a face mask <span class="cite">[2]</span>. Masks hide parts of the face <span class="cite">[2]</span> <span class="cite">[3]</span></p>` },
+  'AutoDoc': { h: 250, kind: 'Extension', fact: 'What you type is never kept', in: 'You do the task once, in your browser',
+    out: `<p class="k"><span class="num">3</span>Type your entry into the text area</p><div class="shot"></div>` },
+  'Research Agent': { h: 215, kind: 'AI agent', fact: '11 of 14 claims checked', in: 'A topic to read up on',
+    out: `${line(100, '7 backed by a quote')}${line(82, '4 partly', 'warn')}${line(64, '3 not checked', 'mute')}` },
+  'Check-in Agent': { h: 88, kind: 'Email agent', fact: '96 chances to run each day', in: 'A daily check-in to send',
+    out: `<p class="line"><span class="k">Check-in</span><span class="chip">Sent on time</span></p><i class="bar" style="width:70%"></i><p class="line"><span class="k">Reply</span><span class="chip">Read and filed</span></p>` },
+  'Projection Mapper': { h: 305, dark: 1, full: 1, kind: 'Desktop tool', fact: 'Built with OpenGL and Qt', in: 'A video and an uneven wall', out: clip('projection-mapper') },
+  'Automations': { h: 160, kind: 'Four client projects', fact: 'All four still in use' },
+  'Email Outreach': { h: 45, kind: 'Automation', fact: 'Still in use by the client', in: 'A sheet of new leads', short: 'Who opened, who clicked, what bounced',
+    out: `<div class="cols"><div><i style="height:78%"></i>Opened</div><div><i style="height:46%"></i>Clicked</div><div><i style="height:16%;background:#f1e8d0"></i>Bounced</div></div>` },
+  'Timesheet Checks': { h: 285, kind: 'Automation', fact: 'Still in use by the client', in: 'The team\'s timesheets', short: 'One email each, with what to fix',
+    out: `<p class="k">One email, with what to fix</p>${line(88, 'Hours short', 'warn')}${line(70, 'No contract number', 'warn')}` },
+  'Confluence Move': { h: 225, kind: 'Tool', fact: 'Still in use by the client', in: 'A Confluence space', short: 'Its pages and files on the other site',
+    out: `${line(92, 'Moved')}${line(76, 'Moved')}${line(84, 'Already there', 'mute')}` },
+  'Lead Finder': { h: 110, kind: 'Tool', fact: 'Still in use by the client', in: 'Kind of business, where, how far', short: 'A table of businesses with contact details',
+    out: `<p class="line" style="font-size:10px;color:var(--soft)"><span>Name</span><span>Phone</span><span>Email</span></p>${[90, 76].map(w => `<i class="bar" style="width:${w}%"></i>`).join('')}<p><span class="btn on">Download</span></p>` },
+};
+const KID_NAMES = ['Email Outreach', 'Timesheet Checks', 'Confluence Move', 'Lead Finder'];
+function art2(p) {
+  const m = MORE[p.name];
+  if (p.count) return `<div class="set">${KID_NAMES.map(n => `<div class="win w2"><header>${n}</header><div class="in"><small>Goes in</small><p>${MORE[n].in}</p></div><div class="out"><small>Comes out</small><p>${MORE[n].short}</p></div></div>`).join('')}</div>`;
+  return win2(p.name, m.in, m.out, m);
+}
+
+const NOTES = {
+  now: '<b>Now.</b> The wall as it stands: five kinds of picture, shapes that change as you point, and four projects with no picture at all. Point at a tile to see it grow.',
+  1: '<b>1. Product windows.</b> Every tile is the same shape and shows one window in the same frame, on a light ground, holding the one moment that pays off. The line under each tile says what is real today and what still needs a capture. Those lines are not part of the design.',
+  '1p': '<b>1+. Windows, improved.</b> Every window now has the same two places: what goes in, and what comes out. Grounds share one lightness. The line on what it does is never cut. Under it sit the kind of thing it is and one fact from its Results. Automations is two tiles wide and shows its four projects, which also closes the gap in the row.',
+  2: '<b>2. Drawn, one style.</b> Every tile is a small drawing in one line weight and one set of colours. Calm and even, and nothing to capture. It shows what a project is about, not what was built.',
+  3: '<b>3. Same media, one shape.</b> Today\'s clips and drawings, all cut to one shape, with no growing. The least work. The small text stays unreadable and the empty tiles stay empty.',
+};
+
+function tile(p) {
+  const m = MORE[p.name];
+  return `<div class="slot${p.count ? ' wide' : ''}"><div class="cell" style="--ground:${p.ground};--h:${m.h};${p.raw ? `--raw:${p.raw}` : ''}">
+    ${p.count ? '<span class="count">4 projects</span>' : ''}
+    <div class="art"><div class="m-now">${p.now}</div><div class="m-win">${p.win}</div><div class="m-win2">${art2(p)}</div><div class="m-draw">${p.draw}</div></div>
+    <div class="label"><b>${p.name}</b><span>${p.does}</span></div><div class="foot"><span>${m.kind}</span><b>${m.fact}</b></div></div>
+    <p class="tag"${p.real ? ' data-real' : ''}>${p.tag}</p></div>`;
+}
+document.getElementById('wall').innerHTML = PROJECTS.filter(p => !p.kid).map(tile).join('');
+document.getElementById('inside').innerHTML = PROJECTS.filter(p => p.kid).map(tile).join('');
+
+function mode(m) {
+  document.body.dataset.mode = m;
+  document.querySelectorAll('#modes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m));
+  document.getElementById('note').innerHTML = NOTES[m];
+  history.replaceState(null, '', '#' + m);
+}
+document.getElementById('modes').addEventListener('click', e => { const b = e.target.closest('button'); if (b) mode(b.dataset.m); });
+mode(NOTES[location.hash.slice(1)] ? location.hash.slice(1) : '1p');
+
+// A clip plays only while its tile is pointed at
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.querySelectorAll('.cell').forEach(cell => {
+  cell.addEventListener('pointerenter', () => { if (!still) cell.querySelectorAll('video').forEach(v => { if (v.offsetParent) v.play().catch(() => {}); }); });
+  cell.addEventListener('pointerleave', () => cell.querySelectorAll('video').forEach(v => v.pause()));
+});
+</script>
+</body>
+</html>

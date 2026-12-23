@@ -1,7 +1,6 @@
 // Each project does its own job in the ranks while its row is pointed at.
 // These are for a crew that stands in ranks (the Intro); none needs the portrait.
 
-import type { ProjectId } from '../boards/projects';
 import { clamp, envelope, LIVE, tag, type Act, type Crew, type Point } from './Crew';
 
 // Lumen answers with its sources: some agents leave the ranks and line up as an
@@ -176,6 +175,7 @@ const mapper: Act = {
   },
 };
 
-export const ACTS: Record<ProjectId, Act> = { lumen, autodoc, research, checkin, mapper };
+// By the project's folder name in content/work/. A project without an act leaves the crew standing in their ranks.
+export const ACTS: Partial<Record<string, Act>> = { lumen, autodoc, research, checkin, mapper };
 /** What AutoDoc wrote about your pointer, ready once the act has begun. */
 export const autodocSteps = () => autodoc.steps;

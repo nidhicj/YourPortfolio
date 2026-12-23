@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Work page: three layouts for the same eight sections</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --ink: #1d2523; --soft: #59645f; --wall-2: #f1f4f2; --wall-3: #eaeeeb; --paper: #fff; --line: #d5dcd8; --live: #1f6256; --text-s: 15px; --text: 17px; --text-l: 20px; --text-xl: 26px; }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-padding-top: 72px; }
+  body { font: 400 var(--text-s)/1.65 'Hanken Grotesk', system-ui, sans-serif; color: var(--ink); background: var(--wall-3); }
+  button { font: inherit; color: inherit; border: 0; padding: 0; background: none; cursor: pointer; text-align: left; }
+  :is(button, a):focus-visible { outline: 2px solid var(--live); outline-offset: 3px; border-radius: 4px; }
+  a { color: var(--live); text-underline-offset: 3px; }
+  [hidden] { display: none !important; }
+
+  /* Mockup controls. Not part of the design. */
+  .mock { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; padding: 8px 24px; background: var(--ink); color: #b9c6c0; }
+  .mock div { display: flex; gap: 4px; }
+  .mock button { padding: 2px 12px; border-radius: 6px; color: #b9c6c0; }
+  .mock button[aria-pressed='true'] { background: #e6eeea; color: var(--ink); }
+  .mock :focus-visible { outline-color: #e6eeea; }
+
+  .page { max-width: 1280px; min-height: 92vh; margin: 24px auto; padding: 44px 32px 80px; background: var(--paper); border-radius: 8px; }
+
+  /* Shared by all three */
+  h1 { font-size: var(--text-xl); font-weight: 500; line-height: 1.2; }
+  .does { color: var(--soft); font-size: var(--text-l); line-height: 1.35; }
+  .back { color: var(--soft); text-decoration: none; }
+  .back:hover { color: var(--ink); }
+  .toggle { display: inline-flex; padding: 3px; border-radius: 8px; background: var(--wall-3); }
+  .toggle button { padding: 1px 13px; border-radius: 6px; color: var(--soft); }
+  .toggle button[aria-pressed='true'] { background: var(--paper); color: var(--ink); box-shadow: 0 0 0 1px var(--line); }
+  .body p { color: var(--soft); }
+  .body p + p, .body .sub + p { margin-top: 10px; }
+  .body p.lead { color: var(--ink); font-size: var(--text); line-height: 1.55; }
+  .body p.point { color: var(--ink); }
+  .sub + .sub { margin-top: 14px; }
+  .sub h3 { font-size: var(--text-s); font-weight: 600; }
+  .unwritten { padding: 5px 12px; border-radius: 6px; background: repeating-linear-gradient(135deg, #f6f8f7 0 9px, #eff3f1 9px 18px); color: var(--soft); }
+  .body * + .unwritten { margin-top: 10px; }
+  .nums { display: flex; flex-wrap: wrap; gap: 8px 34px; }
+  .nums div { display: flex; flex-direction: column-reverse; }
+  .nums dd { margin: 0; font-size: var(--text-l); font-weight: 500; line-height: 1.3; font-variant-numeric: tabular-nums; }
+  .nums dt { color: var(--soft); }
+  .nums + p { margin-top: 8px; }
+  figure { margin: 0; }
+  .body figure { margin-top: 14px; max-width: 19rem; }
+  figure div { aspect-ratio: 16 / 10; border-radius: 6px; background: #e3ebe6; display: grid; place-items: center; color: var(--soft); }
+  figcaption { margin-top: 4px; color: var(--soft); }
+  dd { margin: 0; }
+  .none { color: var(--soft); }
+  .rest { color: var(--soft); }
+  .rest button { color: var(--live); text-decoration: underline; text-underline-offset: 3px; }
+  .foot { display: flex; flex-wrap: wrap; gap: 6px 28px; }
+
+  /* A. Index at the side */
+  .a { display: grid; grid-template-columns: 11rem minmax(0, 36rem); gap: 0 4.5rem; justify-content: center; }
+  .a .rail { position: sticky; top: 76px; align-self: start; display: grid; gap: 22px; justify-items: start; }
+  .a .index { display: grid; gap: 4px; list-style: none; padding: 0; }
+  .a .index a { color: var(--soft); text-decoration: none; }
+  .a .index a:hover, .a .index a[aria-current] { color: var(--ink); }
+  .a .index a[aria-current] { font-weight: 500; }
+  .a main > figure { max-width: 17rem; margin-top: 20px; }
+  .a .facts { display: flex; flex-wrap: wrap; gap: 6px 40px; margin-top: 18px; }
+  .a .facts dt { color: var(--soft); }
+  .a section { margin-top: 40px; }
+  .a section h2 { margin-bottom: 6px; font-size: var(--text-l); font-weight: 500; line-height: 1.3; }
+  .a .rest, .a .foot { margin-top: 44px; }
+
+  /* B. Section names in the margin */
+  .b { display: grid; grid-template-columns: 11rem minmax(0, 35rem); gap: 34px 3.5rem; justify-content: center; }
+  .b .bar { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; }
+  .b .title { grid-column: 2; }
+  .b .facts { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; row-gap: 3px; }
+  .b .facts div, .b section { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; }
+  .b .facts dt { color: var(--soft); }
+  .b section h2 { font-size: var(--text-s); font-weight: 500; }
+  .b section:first-of-type h2 { padding-top: 1px; }
+  .b .rest, .b .foot { grid-column: 2; }
+
+  /* C. The project stays at the side, the story scrolls */
+  .c { display: grid; grid-template-columns: 17rem minmax(0, 35rem); gap: 0 5rem; justify-content: center; }
+  .c .side { position: sticky; top: 76px; align-self: start; }
+  .c .bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+  .c .does { margin-top: 2px; font-size: var(--text); }
+  .c .side figure { margin-top: 22px; }
+  .c .facts { display: grid; gap: 8px; margin-top: 22px; }
+  .c .facts dt { color: var(--soft); }
+  .c section + section { margin-top: 38px; }
+  .c section h2 { margin-bottom: 6px; font-size: var(--text-l); font-weight: 500; line-height: 1.3; }
+  .c .rest, .c .foot { margin-top: 44px; }
+
+  @media (max-width: 860px) {
+    .page { margin: 0; padding: 20px 20px 56px; border-radius: 0; }
+    .a, .b, .c { grid-template-columns: minmax(0, 1fr); }
+    .a .rail { position: static; display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+    .a .index { display: none; }
+    .b { row-gap: 26px; }
+    .b .title, .b .rest, .b .foot { grid-column: 1; }
+    .b .facts div { grid-template-columns: 6rem 1fr; }
+    .b section { row-gap: 4px; }
+    .c .side { position: static; margin-bottom: 36px; }
+  }
+</style>
+</head>
+<body>
+<div class="mock">
+  <div role="group" aria-label="Layout">
+    <button type="button" data-lay="a">A. Index at the side</button>
+    <button type="button" data-lay="b">B. Names in the margin</button>
+    <button type="button" data-lay="c">C. Project at the side</button>
+  </div>
+  <span>Mockup, not on the site. Sample words are your own, from the Research Agent file and docs/case-studies.md.</span>
+</div>
+
+<div class="page" id="page"></div>
+
+<script>
+const un = what => `<div class="unwritten">Not written yet: ${what}</div>`;
+const FIG = `<figure><div>the gif or clip</div><figcaption>One recorded run.</figcaption></figure>`;
+const P = {
+  name: 'Research Agent',
+  does: 'Reads up on a topic and checks its claims.',
+  next: 'Check-in Agent',
+  facts: [['Role', ''], ['Year', ''], ['Built with', 'Python, LangGraph, FastAPI, PostgreSQL']],
+};
+// The eight fixed sections. short: 0 means Full only.
+const S = [
+  { id: 'overview', t: 'Overview', short: 1, h: `<p class="lead">Give it a topic. It splits the topic into angles, searches the web, arXiv, Hugging Face and GitHub, discards weak sources, summarises the rest and writes a digest.</p>` },
+  { id: 'problem', t: 'The problem', short: 1, h: `<p>Teams want AI to do their reading, but a confident summary with an invented fact costs more time than it saves.</p>` },
+  { id: 'who', t: 'Who it is for', short: 0, h: un('who it helps, and what they can do now') },
+  { id: 'goals', t: 'Goals', short: 1, h: un('what success meant, in two to four lines') },
+  { id: 'decisions', t: 'Decisions', short: 1, h: `
+    <div class="sub"><h3>Two models, on purpose</h3><p>A second AI model, never the one that wrote the summary, reviews each claim against the source text.</p></div>
+    <div class="sub"><h3>No quote, no pass</h3><p>A claim passes only if its quote really occurs in the source text. If it is missing, the claim fails.</p>${un('an example that was thrown out')}</div>
+    <p class="point">The check is ordinary code, not another opinion from a model.</p>` },
+  { id: 'built', t: 'What was built', short: 1, fig: 1, h: `<p>A supervisor runs one worker per angle in parallel. An angle with too few usable sources gets one retry, and one failed worker can't stop the others.</p>` },
+  { id: 'results', t: 'Results', short: 1, h: `
+    <dl class="nums">
+      <div><dt>sources found</dt><dd>13</dd></div><div><dt>kept</dt><dd>5</dd></div>
+      <div><dt>AI requests</dt><dd>22</dd></div><div><dt>on free models</dt><dd>under 8 min</dd></div>
+    </dl><p>From one recorded run.</p>` },
+  { id: 'limits', t: 'Limits and learnings', short: 0, h: `<p>Three claims in this run went unchecked, because no free model was available.</p>${un('what you would change')}` },
+];
+
+const toggle = `<div class="toggle" role="group" aria-label="How much to show"><button type="button" data-mode="short">Short</button><button type="button" data-mode="full">Full</button></div>`;
+const back = `<a class="back" href="#">Back to Work</a>`;
+const facts = () => `<dl class="facts">${P.facts.map(([k, v]) => `<div><dt>${k}</dt><dd${v ? '' : ' class="none"'}>${v || 'not written'}</dd></div>`).join('')}</dl>`;
+const sections = fig => S.map(s => `<section id="${s.id}"${s.short ? '' : ' data-full'}><h2>${s.t}</h2><div class="body">${s.h}${fig && s.fig ? FIG : ''}</div></section>`).join('');
+const fullOnly = S.filter(s => !s.short).map(s => s.t);
+const end = `<p class="rest" data-short>Full adds ${fullOnly.join(', and ')}. <button type="button" data-mode="full">Read the full version</button></p>
+  <p class="foot"><a href="#">Ask me about ${P.name}</a><a href="#">Next: ${P.next}</a></p>`;
+
+const LAY = {
+  a: () => `<div class="a">
+    <nav class="rail" aria-label="This page">${back}${toggle}
+      <ul class="index">${S.map(s => `<li${s.short ? '' : ' data-full'}><a href="#${s.id}">${s.t}</a></li>`).join('')}</ul>
+    </nav>
+    <main><h1>${P.name}</h1><p class="does">${P.does}</p>${FIG}${facts()}${sections(false)}${end}</main>
+  </div>`,
+  b: () => `<main class="b">
+    <div class="bar">${back}${toggle}</div>
+    <div class="title"><h1>${P.name}</h1><p class="does">${P.does}</p></div>
+    ${facts()}${sections(true)}${end}
+  </main>`,
+  c: () => `<div class="c">
+    <aside class="side">
+      <div class="bar">${back}${toggle}</div>
+      <h1>${P.name}</h1><p class="does">${P.does}</p>
+      ${FIG}${facts()}
+    </aside>
+    <main>${sections(false)}${end}</main>
+  </div>`,
+};
+
+const page = document.getElementById('page');
+let lay = 'a', full = false, spy;
+function draw() {
+  page.innerHTML = LAY[lay]();
+  page.querySelectorAll('[data-full]').forEach(e => e.hidden = !full);
+  page.querySelectorAll('[data-short]').forEach(e => e.hidden = full);
+  page.querySelectorAll('.toggle button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.mode === 'full') === full));
+  document.querySelectorAll('[data-lay]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lay === lay));
+  history.replaceState(null, '', `#${lay}-${full ? 'full' : 'short'}`);
+  spy?.disconnect();
+  const links = [...page.querySelectorAll('.index a')];
+  if (!links.length) return;
+  spy = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) links.forEach(a => a.toggleAttribute('aria-current', a.hash === '#' + e.target.id));
+  }), { rootMargin: '-15% 0px -65% 0px' });
+  page.querySelectorAll('section').forEach(s => spy.observe(s));
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.lay) { lay = b.dataset.lay; scrollTo(0, 0); }
+  else if (b.dataset.mode) full = b.dataset.mode === 'full';
+  else return;
+  draw();
+});
+const m = location.hash.match(/^#([abc])-(short|full)$/);
+if (m) { lay = m[1]; full = m[2] === 'full'; }
+draw();
+</script>
+</body>
+</html>

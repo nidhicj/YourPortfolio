@@ -1,101 +1,82 @@
-// The five projects. Each has its own address, its own points and its own
-// chapters. The words come from the approved sketch (archives/sketch-2026-12-17/v3);
-// a `slot` is a place where the content is still to be written, and the page
-// shows it as an empty slot.
+// The projects on the Work wall, each with a page of its own.
+//
+// The projects themselves are not here. Each one is a folder in content/work/
+// with a project.md in it, and content/work/_how-to.md says how to write one.
+// work/load.ts reads the folders when the site is built, and
+// boards/projectList.tsx hands the list to the boards. This file holds only
+// what the boards and the pages share.
 
-export type ProjectId = 'lumen' | 'autodoc' | 'research' | 'checkin' | 'mapper';
+// The parts of a project that are code, by the names a project.md calls them.
+// The parts themselves are in work/registry.tsx.
+export const EXHIBITS = ['cited', 'recording', 'run', 'day', 'warp'] as const;
+export const DRAWINGS = ['claims', 'ticks'] as const;
+export const WINDOWS = ['summary', 'answer', 'guide', 'digest', 'checkin'] as const;
+export const WIDGETS = ['models'] as const;
+export type Exhibit = (typeof EXHIBITS)[number];
+export type Drawing = (typeof DRAWINGS)[number];
+export type WindowName = (typeof WINDOWS)[number];
+export type Widget = (typeof WIDGETS)[number];
 
-/** A chapter of the full version. Projects mix these as they need. */
+/** The sections of every project's page, in the order the page shows them.
+    Short shows the ones marked `short`; Full shows them all. */
+export const SECTIONS = [
+  { key: 'overview', title: 'Overview', short: true, slot: 'what it is, in two or three sentences' },
+  { key: 'problem', title: 'The problem', short: true, slot: 'why this needed to exist' },
+  { key: 'who', title: 'Who it is for', short: false, slot: 'who it helps, and what they can do now' },
+  { key: 'goals', title: 'Goals', short: true, slot: 'what success meant, in two to four lines' },
+  { key: 'decisions', title: 'Decisions', short: true, slot: 'how it was tackled, one decision at a time' },
+  { key: 'built', title: 'What was built', short: true, slot: 'what was made, and its main parts' },
+  { key: 'results', title: 'Results', short: true, slot: 'numbers, a recorded run, or what people said' },
+  { key: 'limits', title: 'Limits and learnings', short: false, slot: 'what it cannot do, and what you would change' },
+] as const;
+export type SectionKey = (typeof SECTIONS)[number]['key'];
+
+/** A picture or a clip. `src` is an address the browser can load. */
+export interface Media { src: string; video: boolean; poster?: string }
+/** A place for a picture or a clip: an empty slot until it has one. */
+export interface Fill { what: string; media?: Media }
+
+/** One thing in a section, in the order the file has them. */
 export type Block =
-  | { kind: 'text'; title: string; text: string; slot: string; aside?: string }
-  | { kind: 'duo'; title: string; text: string; slots: [string, string] }
-  | { kind: 'shot'; title: string; slot: string }
-  | { kind: 'nums'; title: string; nums: [value: string, label: string][] }
-  | { kind: 'models'; title: string; text: string };
+  | { kind: 'text'; text: string }                              // a paragraph
+  | { kind: 'list'; items: string[] }                           // short lines
+  | { kind: 'nums'; nums: [value: string, label: string][] }
+  | { kind: 'fill'; fill: Fill }
+  | { kind: 'widget'; widget: Widget }
+  | { kind: 'point'; text: string };                            // the one sentence to remember
+/** A section is one or more parts. A part under a `## ` line has a title. */
+export interface Part { title?: string; blocks: Block[] }
 
 export interface Project {
-  id: ProjectId;
+  id: string;                  // the folder's name, and the address: /work/<id>
   name: string;
   does: string;                // one line, without a full stop
-  stack: string;
-  ground: string;              // the colour its working piece sits on
+  stack?: string;
+  role?: string;
+  year?: string;
+  ground: string;              // the colour behind its tile and its small picture
   ink?: string;                // text on that colour, when the ground is dark
   link?: { label: string; href: string };
-  points: [title: string, text: string][];
-  chapters: Block[];
+  tile?: Media;                // what plays or shows on the wall
+  drawing?: Drawing;           // or a drawing made in code
+  window?: WindowName;         // the product window its wall tile shows, made in code
+  wall?: string;               // the colour behind that window, when the ground is dark
+  exhibit?: Exhibit;           // a working piece made in code (the page does not show these at present)
+  says?: string;               // what the crew says on the Intro board
+  group?: string;              // the collection it is part of: the id of another project
+  sections: Record<SectionKey, Part[]>; // a section with no parts is not written yet
 }
 
-export const PROJECTS: Project[] = [
-  {
-    id: 'lumen', name: 'Lumen', does: 'Answers questions about your documents',
-    stack: 'Python, FastAPI, React, OpenRouter', ground: '#17201d', ink: '#e6eeea',
-    link: { label: 'Open Lumen', href: 'https://lumen-frontend-topaz.vercel.app/' },
-    points: [
-      ['Every line has a number', 'Press one and the passage it came from slides to the front.'],
-      ['It survives a model failing', 'If one model is down, another takes over.'],
-    ],
-    chapters: [
-      { kind: 'text', title: 'The problem', text: 'An answer you cannot check is not much use.', slot: 'why you needed it yourself', aside: 'A short aside can sit out here, next to the paragraph it belongs to.' },
-      { kind: 'models', title: 'When a model goes down', text: 'Switch one off and see who answers next.' },
-      { kind: 'duo', title: 'A decision', text: 'Answers always carry sources.', slots: ['what you chose', 'what you gave up for it'] },
-      { kind: 'shot', title: 'In use', slot: 'a full-width recording' },
-    ],
-  },
-  {
-    id: 'autodoc', name: 'AutoDoc', does: 'Writes the guide while you do the task',
-    stack: 'NestJS, Gemini, Docker', ground: '#dfe6ee',
-    points: [
-      ['Show it once', 'A Chrome extension records the clicks and screenshots.'],
-      ['It hides what it should', 'Personal details are blurred.'],
-      ['Out comes a guide', 'As a PDF or a web page.'],
-    ],
-    chapters: [
-      { kind: 'duo', title: 'What it hides', text: 'Personal details are found and blurred in every screenshot.', slots: ['a screenshot before', 'the same one after'] },
-      { kind: 'shot', title: 'The finished guide', slot: 'the PDF, page by page' },
-      { kind: 'text', title: 'How it knows a step', text: 'It records clicks, page changes and screenshots.', slot: 'the hard part, in your words' },
-    ],
-  },
-  {
-    id: 'research', name: 'Research Agent', does: 'Reads up on a topic and checks its claims',
-    stack: 'Python, LangGraph, FastAPI, PostgreSQL', ground: '#e3ebe6',
-    points: [
-      ['Two models, on purpose', 'The one that checks is never the one that wrote.'],
-      ['No quote, no pass', 'Code looks for the quote in the source. If it is missing, the claim fails.'],
-    ],
-    chapters: [
-      { kind: 'nums', title: 'One recorded run', nums: [['13', 'sources found'], ['5', 'kept'], ['22', 'AI requests'], ['under 8 min', 'on free models']] },
-      { kind: 'text', title: 'The rule', text: 'A claim passes only if its quote really occurs in the source text.', slot: 'an example that was thrown out', aside: 'The check is ordinary code, not another opinion from a model.' },
-      { kind: 'text', title: 'What it cannot do', text: 'Three claims in this run went unchecked, because no free model was available.', slot: 'what you would change' },
-      { kind: 'shot', title: 'How the workers split up', slot: 'a diagram: one worker per angle' },
-    ],
-  },
-  {
-    id: 'checkin', name: 'Check-in Agent', does: 'Sends emails on time and reads the replies',
-    stack: 'Python, Gmail API, GitHub Actions, SQLite', ground: '#f1e8d0',
-    points: [
-      ['No server', 'It wakes every 15 minutes, does its job and goes back to sleep.'],
-      ['Never twice', 'A late run cannot send the same email again.'],
-      ['It ran for real', 'Five days in August 2026, with one user: me.'],
-    ],
-    chapters: [
-      { kind: 'text', title: 'The reply that came three days late', text: 'It is now filed under the day it answers.', slot: 'the story, in your words', aside: 'Found with a real reply, not a test.' },
-      { kind: 'nums', title: 'In numbers', nums: [['96', 'chances to run each day'], ['46', 'automated tests'], ['5 days', 'on its schedule']] },
-      { kind: 'shot', title: 'A week of it', slot: 'five days of emails and replies' },
-    ],
-  },
-  {
-    id: 'mapper', name: 'Projection Mapper', does: 'Fits video onto uneven walls',
-    stack: 'Python, OpenGL, Qt', ground: '#1c1b21', ink: '#efedf2',
-    points: [
-      ['Bend it by hand', 'Drag the points until the picture sits right on the wall.'],
-      ['Cut around things', 'Mask out switches, frames and windows.'],
-    ],
-    chapters: [
-      { kind: 'shot', title: 'On a real wall', slot: 'your photos from the room' },
-      { kind: 'text', title: 'Smooth bends', text: 'The mesh goes up to 16 by 16 points, and the curve stays smooth between them.', slot: 'how you got there' },
-    ],
-  },
-];
-
-export const project = (id: ProjectId) => PROJECTS.find(p => p.id === id)!;
-export const projectHref = (id: ProjectId) => `/work/${id}`;
+export const GROUND = '#e9eeec';
+// A collection is a project that others name in their `group:` line. The wall
+// has one tile for it, and its page shows the projects it holds, one at a time.
+// Those have no page of their own.
+/** The projects with a tile of their own on the wall. */
+export const onWall = (all: Project[]) => all.filter(p => !p.group);
+/** The projects a collection holds. Empty for a project that is not one. */
+export const heldBy = (all: Project[], id: string) => all.filter(p => p.group === id);
+export const projectHref = (id: string) => `/work/${id}`;
+/** Where a project is read: its own page, or its place on the page of its collection. */
+export const pageOf = (p: Project) => (p.group ? `${projectHref(p.group)}#${p.id}` : projectHref(p.id));
+/** A file in a project's folder is served from here (work/[id]/media/[file]/route.ts). */
+export const mediaHref = (id: string, file: string) => `/work/${id}/media/${file}`;
