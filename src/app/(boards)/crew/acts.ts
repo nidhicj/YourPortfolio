@@ -1,7 +1,7 @@
 // Each project does its own job in the ranks while its row is pointed at.
 // These are for a crew that stands in ranks (the Intro); none needs the portrait.
 
-import { clamp, envelope, PAL, tag, type Act, type Crew, type Point } from './Crew';
+import { clamp, envelope, PAL, ROW, tag, type Act, type Crew, type Point } from './Crew';
 
 // Lumen answers with its sources: some agents leave the ranks and line up as an
 // answer of three lines, and each line ends in the number of the agent it came from.
@@ -174,6 +174,44 @@ const mapper: Act = {
     g.stroke();
   },
 };
+
+// On the Work wall the row visits the tile being pointed at: they walk over,
+// stand along its top edge, and the one in the middle turns green once it is there.
+// With no tile to visit they walk back to their row. These are for a crew that stands in a row.
+const WALK = 5;    // the most a step may pull, which keeps them to a brisk walk
+const KEEN = 0.09; // how eagerly they close the last few steps
+export interface VisitAct extends Act { to(cell: HTMLElement | null): void }
+/** `wall` is what the tiles scroll in: a tile whose top edge it has cut off is not visited. */
+export function visit(canvas: HTMLCanvasElement, wall: HTMLElement): VisitAct {
+  let cell: HTMLElement | null = null;
+  let edge: { x: number; y: number; w: number } | null = null;
+  return {
+    to(c) { cell = c; },
+    // The tile lifts and the wall scrolls, so its edge is measured again each frame
+    under() {
+      edge = null;
+      if (!cell) return;
+      const c = cell.getBoundingClientRect();
+      if (c.top < wall.getBoundingClientRect().top - 8) return;
+      const o = canvas.getBoundingClientRect();
+      edge = { x: c.left - o.left, y: c.top - o.top, w: c.width };
+    },
+    worker(i, _t, T, crew) {
+      const d = crew.agents[i];
+      const slot = Math.round((d.hx - crew.P!.x) / (ROW.gap * crew.P!.s)); // its place in the row, from the left
+      T.free = true; // they keep their places when the pointer comes near
+      if (edge) {
+        const pad = Math.min(44, edge.w * 0.16);
+        T.x = edge.x + pad + slot * (edge.w - pad * 2) / (ROW.n - 1);
+        T.y = edge.y - d.r0 * 1.62;
+      }
+      const far = Math.hypot(T.x - d.x, T.y - d.y);
+      T.k = Math.min(KEEN, WALK / Math.max(far, 1));
+      if (edge && slot === (ROW.n - 1) / 2 && far < 3) T.c = 1;
+      return true;
+    },
+  };
+}
 
 // By the project's folder name in content/work/. A project without an act leaves the crew standing in their ranks.
 export const ACTS: Partial<Record<string, Act>> = { lumen, autodoc, research, checkin, mapper };

@@ -6,8 +6,8 @@
 /* The colours (--ink, --soft, --wall-1 to 4, --paper, --line, --live and the rest) are
    not written here: both themes are in palette.ts, and layout.tsx puts them on the page. */
 .stage {
-  --text-s: 15px;
-  --text: 17px;
+  --text-s: 13px;
+  --text: 15px;
   --text-l: 20px;
   --text-xl: 26px;
   --ease: cubic-bezier(0.22, 0.8, 0.24, 1);

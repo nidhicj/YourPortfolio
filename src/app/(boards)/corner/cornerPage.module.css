@@ -1,6 +1,6 @@
 /* The piece, as large as the page allows. It carries the name that a pressed
    block hands over, so the block grows into it (see Stage.tsx). */
-.piece { display: grid; place-items: center; min-height: min(54dvh, 470px); margin: 0 48px; border-radius: 8px; overflow: hidden; background: var(--wall-2); view-transition-name: exhibit; }
+.piece { display: grid; place-items: center; min-height: min(54dvh, 470px); margin: 0 48px; border-radius: 8px; overflow: hidden; background: var(--neutral); view-transition-name: exhibit; } /* the same neutral grey as its block on the Corner board */
 .piece > img { display: block; max-width: 100%; max-height: 74dvh; }
 /* Twice named, to outrank the slot's own height */
 .blank.blank { width: 100%; min-height: min(54dvh, 470px); border-radius: 0; }

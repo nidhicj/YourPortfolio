@@ -32,9 +32,9 @@ export const SECTIONS = [
 export type SectionKey = (typeof SECTIONS)[number]['key'];
 
 /** A picture or a clip. `src` is an address the browser can load. */
-export interface Media { src: string; video: boolean; poster?: string }
+export interface Media { src: string; video: boolean; poster?: string; svg?: string }
 /** A place for a picture or a clip: an empty slot until it has one. */
-export interface Fill { what: string; media?: Media }
+export interface Fill { what: string; media?: Media; wide?: boolean }
 
 /** One thing in a section, in the order the file has them. */
 export type Block =
@@ -54,20 +54,21 @@ export interface Project {
   stack?: string;
   role?: string;
   year?: string;
-  ground: string;              // the colour behind its tile and its small picture
-  ink?: string;                // text on that colour, when the ground is dark
+  ground: string;              // the colour behind its tile and its small picture: one of the palette's mats, as a CSS value
+  dark?: boolean;              // its ground is the dark one: the product is dark itself
   link?: { label: string; href: string };
   tile?: Media;                // what plays or shows on the wall
   drawing?: Drawing;           // or a drawing made in code
   window?: WindowName;         // the product window its wall tile shows, made in code
-  wall?: string;               // the colour behind that window, when the ground is dark
+  wall?: string;               // the mat behind that window on the wall, when the ground is the dark one
   exhibit?: Exhibit;           // a working piece made in code (the page does not show these at present)
   says?: string;               // what the crew says on the Intro board
   group?: string;              // the collection it is part of: the id of another project
+  lead?: Fill;                 // in a collection: the wide picture shown under its name, in place of a tile
   sections: Record<SectionKey, Part[]>; // a section with no parts is not written yet
 }
 
-export const GROUND = '#e9eeec';
+export const GROUND = 'var(--mat)'; // from palette.ts
 // A collection is a project that others name in their `group:` line. The wall
 // has one tile for it, and its page shows the projects it holds, one at a time.
 // Those have no page of their own.

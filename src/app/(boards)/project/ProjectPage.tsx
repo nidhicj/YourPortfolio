@@ -6,7 +6,7 @@ import { BOARD, openBoard, startLetter } from '../boards/open';
 import { SECTIONS, projectHref, type Project } from '../boards/projects';
 import { Slot } from '../boards/Slot';
 import { DRAWING } from '../work/drawings';
-import { SectionBody } from './blocks';
+import { FillView, SectionBody } from './blocks';
 import s from './project.module.css';
 
 // The small picture under the name: the same clip, picture or drawing as the project's tile on the wall
@@ -111,7 +111,7 @@ export function ProjectPage({ project, next, held }: { project: Project; next: P
           {collection && <p className={s.crumb}>{project.name}</p>}
           <h1>{p.name}</h1>
           <p className={s.does}>{p.does}.</p>
-          <div className={s.media} data-light style={{ '--ground': p.ground } as CSSProperties}><Media p={p} /></div>
+          {p.lead ? <FillView fill={p.lead} /> : <div className={s.media} data-light style={{ '--ground': p.ground } as CSSProperties}><Media p={p} /></div>}
 
           <dl className={s.facts}>
             {facts.map(([label, value]) => (

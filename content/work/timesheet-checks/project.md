@@ -6,7 +6,7 @@ role: Design and build, for a client
 group: automations
 year: 2025–2026
 order: 7
-ground: #e5e3ee
+ground: mat4
 says: Hours counted, leave taken off, one note each. Nobody is chased for a day they were away.
 ---
 
@@ -15,7 +15,7 @@ says: Hours counted, leave taken off, one note each. Nobody is chased for a day 
 <!-- Short and Full. Two or three sentences.
      What is it, in one breath? -->
 
-Every week an administrator at a client's company went through the team's timesheets by hand: who had logged too few hours, who was on leave, which entries were missing a contract number. Now a scheduled workflow does that check four mornings a week and writes each person one email with exactly what to fix. The client still uses it today.
+Each person on a team gets one email saying exactly what to fix in their timesheet, and the people who are up to date hear nothing. A scheduled workflow does the check four mornings a week: who has logged too few hours, who was on leave, which entries are missing a contract number. It replaced an administrator going through every timesheet by hand each week. The client still uses it today.
 
 # The problem
 
@@ -49,7 +49,7 @@ The person who looks after a team's timesheets, and the team itself. The adminis
      How did you tackle it? What did you choose, and what did you give up for it? -->
 
 ## Fair before firm
-The simple check is "eight hours a day, or you get an email". It is also the one that annoys people, because it chases them for public holidays and for leave they had already booked. So the workflow first works out what each person owes: the working days so far this week, less their holidays, vacation and days off. Only then does it compare.
+Nobody is chased for a public holiday or for leave they had already booked. The simple check, "eight hours a day, or you get an email", does exactly that, and it annoys people. So the workflow first works out what each person owes: the working days so far this week, less their holidays, vacation and days off. Only then does it compare.
 point: Nobody is chased for a day they were away.
 
 ## One email per person, not one per mistake
@@ -58,13 +58,13 @@ slot: a reminder email with a made-up name and made-up entries
 point: One note, read once, and the whole list is in it.
 
 ## Every problem arrives with its fix
-Each rule is written together with the sentence that tells the person what to do about it. So the email does not say "entry invalid". It shows the entry, the date, the job it was booked to, and the correction to make.
+The email tells each person what to do, not only what is wrong. It does not say "entry invalid": it shows the entry, the date, the job it was booked to, and the correction to make. Each rule is written together with the sentence that explains its fix.
 
 The rules sit in one place, apart from the rest of the workflow, so a new one can be added without touching anything else.
 point: A reminder a person can act on without asking what it means.
 
 ## A person is asked before anything doubtful goes ahead
-Some entries are booked to a job that has no contract number or no client against it. The workflow does not guess, and it does not blame the person who logged the time. It emails the administrator the list, waits for their answer, and then reads those jobs again before it carries on.
+The administrator has the last word on anything doubtful. Some entries are booked to a job that has no contract number or no client against it. The workflow does not guess, and it does not blame the person who logged the time. It emails the administrator the list, waits for their answer, and then reads those jobs again before it carries on.
 point: When the data is in doubt, a person decides.
 
 ## Gentle on the systems it reads
@@ -77,21 +77,21 @@ point: It can run every morning without getting in anyone's way.
      What did you actually make and do? -->
 
 ## The hours check
-On Tuesday to Friday mornings a scheduled workflow gathers the team's members from Jira, their logged hours and their time off from the time-tracking add-on, and works out for each person what they logged against what they owed for the week so far.
-slot: a drawn flow of the morning run, from the three sources to one email
+Each person's hours are compared with what they owed for the week so far. On Tuesday to Friday mornings a scheduled workflow gathers the team's members from Jira, and their logged hours and their time off from the time-tracking add-on, and works that out.
+wide: ![The morning check as six steps: the team, their hours and their time off are gathered, short hours and faulty entries are found, and each person with something to fix gets one email](workflow.svg)
 
 ## The entry checks
-Each timesheet entry is matched to its job, with the contract number and client that belong to it, and held in a database. Then every entry is run past the client's rules, and the ones that fail are marked.
+Entries that break the client's rules are caught while the week is still open. Each timesheet entry is matched to its job, with the contract number and client that belong to it, and held in a database. Then every entry is run past the client's rules, and the ones that fail are marked.
 
 ## The reminder
-The two results are brought together per person. Whoever is short on hours, has entries to correct, or both, gets one email that says so. Everyone else is left alone.
+Whoever is short on hours, has entries to correct, or both, gets one email that says so, and everyone else is left alone. The two results are brought together per person first.
 
 ## Two Jira boards, side by side
-For the same client I built a second workflow that reads the issues from two separate Jira sites, their own and a customer's. It puts both into one common shape, stores them side by side in a database, and keeps a table that pairs each issue with its twin on the other board through a reference number they share. Every run carries its own number, so there is a record of when each issue was last seen.
+The same client has the issues from two separate Jira sites, their own and a customer's, held side by side in one database. A second workflow I built reads both, puts them into one common shape, and keeps a table that pairs each issue with its twin on the other board through a reference number they share. Every run carries its own number, so there is a record of when each issue was last seen.
 slot: a drawing: two boards, and the table that pairs their issues
 
 ## One person, the whole chain
-The workflows, the rules, the database tables and the emails: I designed, built and verified all of it.
+The client dealt with one person for all of it. The workflows, the rules, the database tables and the emails: I designed, built and verified them.
 
 # Results
 

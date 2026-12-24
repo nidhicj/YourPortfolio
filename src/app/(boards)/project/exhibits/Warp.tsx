@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { getPhoto, TAU, type Point } from '../../crew/Crew';
+import { PALETTE } from '../../palette';
 import s from './exhibits.module.css';
+
+// The projector's room is dark, so this piece is drawn in the dark theme's colours whatever the page's theme
+const DARK = PALETTE.dark;
 
 // Projection Mapper: a real warp, in small. Nine points, and the picture bends
 // smoothly between them. The dashed outline is the wall it has to fit.
@@ -42,9 +46,9 @@ export function Warp() {
     texture.height = TEX_H;
     const paint = () => {
       const q = texture.getContext('2d')!;
-      q.fillStyle = '#dca63a';
+      q.fillStyle = DARK.soft;
       q.fillRect(0, 0, TEX_W, TEX_H);
-      q.fillStyle = '#1f6256';
+      q.fillStyle = DARK.live;
       for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) if ((i + j) % 2) q.fillRect(i * 80, j * 80, 80, 80);
       if (photo.naturalWidth) q.drawImage(photo, 110, 25, 260, 295);
     };
@@ -99,7 +103,7 @@ export function Warp() {
         triangle(Q[k + 1], Q[k + COLS + 2], Q[k + COLS + 1], [v[0], u[1]], v, [u[0], v[1]]);
       }
       // The wall's outline
-      g.strokeStyle = '#fff';
+      g.strokeStyle = DARK.ink;
       g.setLineDash([6, 6]);
       g.lineWidth = 1.5;
       g.beginPath();
@@ -115,10 +119,10 @@ export function Warp() {
         if (!ok) off++;
         g.beginPath();
         g.arc(p[0], p[1], 8, 0, TAU);
-        g.fillStyle = ok ? '#1f6256' : '#fff';
+        g.fillStyle = ok ? DARK.live : DARK.ink;
         g.fill();
         g.lineWidth = 2;
-        g.strokeStyle = ok ? '#fff' : '#1c1b21';
+        g.strokeStyle = ok ? DARK.ink : DARK.wall1;
         g.stroke();
       });
       if (off !== shown) { shown = off; setLeft(off); }

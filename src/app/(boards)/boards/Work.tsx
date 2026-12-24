@@ -1,6 +1,9 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { visit, type VisitAct } from '../crew/acts';
+import type { Place } from '../crew/Crew';
+import { useCrew } from '../crew/useCrew';
 import { useGo } from '../Stage';
 import { DRAWING } from '../work/drawings';
 import { Fan, Frame, WINDOW } from '../work/windows';
@@ -9,7 +12,8 @@ import { heldBy, onWall, projectHref, type Project } from './projects';
 import { useCovered } from './useCovered';
 import s from './work.module.css';
 
-// The wall is a grid of cells of one size, and has one cell per project: a new
+// The wall is a grid of cells of one size (the last is as wide as what is left
+// of its row), and has one cell per project: a new
 // folder in content/work/ gets its cell here without any other change. The
 // projects of a collection share its one cell.
 
@@ -25,7 +29,7 @@ function Art({ p, held }: { p: Project; held: Project[] }) {
   }
   if (p.tile) {
     return (
-      <Frame title={p.name} dark={!!p.ink} bare>
+      <Frame title={p.name} dark={p.dark} bare>
         {p.tile.video
           ? <video src={p.tile.src} poster={p.tile.poster} muted loop playsInline preload="none" />
           // eslint-disable-next-line @next/next/no-img-element -- the pictures are Nidhi's own files, shown as they are
@@ -45,6 +49,24 @@ export function Work() {
   const projects = useMemo(() => onWall(all), [all]);
   const [open, setOpen] = useState<string>(); // the cell being pointed at
 
+  // A few of the crew wait in a row beside the heading, and visit the cell being pointed at
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const head = useRef<HTMLSpanElement>(null);
+  const visiting = useRef<VisitAct>(null);
+  const place = useCallback((): Place => {
+    const c = canvas.current!.getBoundingClientRect();
+    const h = head.current!.getBoundingClientRect();
+    return { s: 1, x: h.right - c.left + 30, y: h.bottom - c.top - 5 };
+  }, []);
+  const crew = useCrew(canvas, place, 'row');
+  useEffect(() => {
+    const act = visiting.current = visit(canvas.current!, wall.current!);
+    crew.current?.set(act);
+  }, [crew]);
+  useEffect(() => {
+    visiting.current?.to(open ? wall.current!.querySelector<HTMLElement>(`[data-id="${CSS.escape(open)}"]`) : null);
+  }, [open]);
+
   // Only the cell being pointed at plays, and only while the board can be seen
   useEffect(() => {
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -58,7 +80,8 @@ export function Work() {
 
   return (
     <div className={s.work}>
-      <h2>Work</h2>
+      <h2><span ref={head}>Work</span></h2>
+      <canvas ref={canvas} className={s.crew} aria-hidden />
       <div ref={wall} className={s.wall}>
         {projects.map(p => ({ p, held: heldBy(all, p.id) })).map(({ p, held }) => (
           // Pointing at a cell brings it forward, and its clip plays, until the pointer leaves; pressing a cell opens the project
@@ -75,7 +98,7 @@ export function Work() {
             onBlur={() => setOpen(x => (x === p.id ? undefined : x))}
             onClick={e => go(projectHref(p.id), e.currentTarget)}
           >
-            <span className={s.art} data-light aria-hidden><Art p={p} held={held} /></span>
+            <span className={s.art} data-light aria-hidden><span className={s.pic}><Art p={p} held={held} /></span></span>
             {/* A collection says how many projects are behind its tile */}
             {held.length > 0 && (
               <span className={s.count}>

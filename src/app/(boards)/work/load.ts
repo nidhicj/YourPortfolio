@@ -6,15 +6,16 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import {
   DRAWINGS, EXHIBITS, GROUND, SECTIONS, WIDGETS, WINDOWS, mediaHref,
-  type Block, type Drawing, type Exhibit, type Media, type Part, type Project, type SectionKey, type Widget, type WindowName,
+  type Block, type Drawing, type Exhibit, type Fill, type Media, type Part, type Project, type SectionKey, type Widget, type WindowName,
 } from '../boards/projects';
+import { MAT_NAMES, matVar, type MatName } from '../palette';
 
 const DIR = path.join(process.cwd(), 'content', 'work');
 const PUBLIC = path.join(process.cwd(), 'public');
 
 /** The kinds of file a project's folder may hold next to its project.md. */
 export const MEDIA: Record<string, string> = {
-  png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif', avif: 'image/avif',
+  png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif', avif: 'image/avif', svg: 'image/svg+xml',
   mp4: 'video/mp4', webm: 'video/webm',
 };
 const ext = (file: string) => file.slice(file.lastIndexOf('.') + 1).toLowerCase();
@@ -70,10 +71,12 @@ function read(id: string): Project & { order: number } {
     if (head[key] && !names.includes(head[key] as T)) throw wrong(`${key} has to be one of ${names.join(', ')}`);
     return head[key] as T | undefined;
   };
-  const colour = (key: string) => {
-    if (head[key] && !/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(head[key])) throw wrong(`${key} has to be a colour like #17201d`);
-    return head[key];
+  // A ground is asked for by name. The colours themselves are in palette.ts, so a new palette reaches every project
+  const mat = (key: string) => {
+    const name = named<MatName>(key, MAT_NAMES);
+    return name && matVar(name);
   };
+  if (head.ink) throw wrong('ink is no longer used: "ground: dark" says the product is dark');
 
   if (!head.name) throw wrong('the header needs a name');
   if (!head.does) throw wrong('the header needs a "does" line');
@@ -110,13 +113,17 @@ function read(id: string): Project & { order: number } {
     const last = () => out[out.length - 1];
     for (const raw of lines) {
       const line = raw.trim();
-      const key = /^(widget|slot|point):\s*(.*)$/i.exec(line);
-      const picture = /^!\[(.*)\]\((.+)\)$/.exec(line);
+      // "wide:" in front of a picture gives it more of the column
+      const shown = /^(wide:\s*)?(!\[.*)$/i.exec(line);
+      const wide = !!shown?.[1];
+      const picture = /^!\[(.*)\]\((.+)\)$/.exec(shown?.[2] ?? '');
+      const key = picture ? null : /^(widget|slot|point|wide):\s*(.*)$/i.exec(line);
       if (!key && !picture && !line.startsWith('- ')) { prose.push(line); continue; }
       flush();
       if (key) {
         const [k, value] = [key[1].toLowerCase(), key[2]];
         if (!value) throw bad(`has a "${k}:" line with nothing after it`);
+        if (k === 'wide') throw bad('has a "wide:" line that is not a picture: wide: ![what it shows](flow.svg)');
         if (k === 'slot') out.push({ kind: 'fill', fill: { what: value } });
         else if (out.some(x => x.kind === k)) throw bad(`has two "${k}:" lines`);
         else if (k === 'point') out.push({ kind: 'point', text: value });
@@ -124,7 +131,11 @@ function read(id: string): Project & { order: number } {
         else out.push({ kind: 'widget', widget: value as Widget });
       } else if (picture) {
         if (!picture[1].trim()) throw bad(`has a picture without the words that say what it shows: ![what it shows](${picture[2]})`);
-        out.push({ kind: 'fill', fill: { what: picture[1].trim(), media: media(picture[2].trim()) } });
+        const name = picture[2].trim();
+        const m = media(name);
+        // A wide drawing is put into the page itself, so it takes the page's own colours and letters
+        if (wide && ext(name) === 'svg' && !name.startsWith('/')) m.svg = readFileSync(mediaPath(id, name), 'utf8').replace(/^[\s\S]*?(?=<svg[\s>])/, '');
+        out.push({ kind: 'fill', fill: { what: picture[1].trim(), media: m, wide } });
       } else if (line.includes('|')) {
         const [value, label, more] = line.slice(2).split('|').map(x => x.trim());
         if (!value || !label || more !== undefined) throw bad(`has the number line "${line}", which is not of the form "- 13 | sources found"`);
@@ -157,6 +168,15 @@ function read(id: string): Project & { order: number } {
   };
   const sections = {} as Record<SectionKey, Part[]>;
   for (const x of SECTIONS) sections[x.key] = parts(x.title);
+  // A project in a collection has no tile of its own. Its first wide picture leads its page instead,
+  // and is taken out of the section it was written in.
+  let lead: Fill | undefined;
+  if (head.group && !head.tile && !head.drawing) {
+    for (const x of SECTIONS) for (const part of sections[x.key]) {
+      const at = lead ? -1 : part.blocks.findIndex(b => b.kind === 'fill' && b.fill.wide && b.fill.media);
+      if (at >= 0) lead = (part.blocks.splice(at, 1)[0] as Extract<Block, { kind: 'fill' }>).fill;
+    }
+  }
 
   return {
     id,
@@ -165,16 +185,17 @@ function read(id: string): Project & { order: number } {
     stack: head.stack,
     role: head.role,
     year: head.year,
-    ground: colour('ground') ?? GROUND,
-    ink: colour('ink'),
+    ground: mat('ground') ?? GROUND,
+    dark: head.ground === 'dark' || undefined,
     link,
     tile: head.tile ? media(head.tile, head.poster) : undefined,
     drawing: named<Drawing>('drawing', DRAWINGS),
     window: named<WindowName>('window', WINDOWS),
-    wall: colour('wall'),
+    wall: mat('wall'),
     exhibit: named<Exhibit>('exhibit', EXHIBITS),
     says: head.says,
     group: head.group,
+    lead,
     sections,
     order: head.order ? Number(head.order) : Infinity,
   };

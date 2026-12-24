@@ -3,11 +3,10 @@ name: Projection Mapper
 does: Fits video onto uneven walls
 stack: Python, OpenGL, Qt
 order: 5
-ground: #1c1b21
-ink: #efedf2
+ground: dark
 tile: /prototype/projection-mapper.mp4
 poster: /prototype/projection-mapper.webp
-wall: #e6e4ec
+wall: mat4
 exhibit: warp
 ---
 

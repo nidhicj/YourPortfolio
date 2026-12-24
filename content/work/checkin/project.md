@@ -3,7 +3,7 @@ name: Check-in Agent
 does: Sends emails on time and reads the replies
 stack: Python, Gmail API, GitHub Actions, SQLite
 order: 4
-ground: #f1e8d0
+ground: mat5
 drawing: ticks
 window: checkin
 exhibit: day

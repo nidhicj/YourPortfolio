@@ -5,7 +5,7 @@ stack: Python, LangGraph, FastAPI, PostgreSQL
 role: Design and build, alone
 year: 2026
 order: 3
-ground: #e3ebe6
+ground: mat4
 drawing: claims
 window: digest
 exhibit: run

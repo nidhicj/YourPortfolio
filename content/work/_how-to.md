@@ -19,8 +19,8 @@ The name is the address: `/work/cv-tailor`. Inside it goes one file called
       tile.webp
       before.png
 
-Pictures and clips may be `png`, `jpg`, `jpeg`, `webp`, `gif`, `avif`, `mp4` or
-`webm`. Their names may not have spaces.
+Pictures and clips may be `png`, `jpg`, `jpeg`, `webp`, `gif`, `avif`, `svg`,
+`mp4` or `webm`. Their names may not have spaces.
 
 ## 2. Write the header
 
@@ -31,7 +31,7 @@ Pictures and clips may be `png`, `jpg`, `jpeg`, `webp`, `gif`, `avif`, `mp4` or
     role: Design and build, alone
     year: 2026
     order: 6
-    ground: #e3ebe6
+    ground: mat2
     link: Open it | https://example.com
     tile: tile.mp4
     poster: tile.webp
@@ -45,14 +45,13 @@ Pictures and clips may be `png`, `jpg`, `jpeg`, `webp`, `gif`, `avif`, `mp4` or
 | `role`    | no     | What you did on it. Shown as "Role". |
 | `year`    | no     | When it was made. Shown as "Year". |
 | `order`   | no     | A number. Lower comes first on the wall. Projects without one come last, by folder name. |
-| `ground`  | no     | The colour behind the tile and the small picture on the page, like `#17201d`. |
-| `ink`     | no     | The text colour on that ground. Give one when the ground is dark. |
+| `ground`  | no     | The colour behind the tile and the small picture on the page, by name: `mat1` to `mat6`, or `dark` for a product that is dark itself. The colours are in `src/app/(boards)/palette.ts` (MATS), so they change with the palette. |
 | `link`    | no     | `Label | https://address`. |
 | `tile`    | no     | A clip or a picture in this folder. The wall tile shows it inside the window frame every tile shares, and it is the small picture under the name on the page. |
 | `poster`  | no     | The still shown before a clip plays. A picture in this folder. |
 | `drawing` | no     | In place of `tile`: a drawing made in code. `claims` or `ticks`. |
 | `window`  | no     | The product window the wall tile shows, made in code: `summary`, `answer`, `guide`, `digest` or `checkin`. When it is given, the wall shows it and not the `tile` or the `drawing`, which stay on the page. |
-| `wall`    | no     | The colour behind the window on the wall. Give one when the ground is dark, so the wall stays light. |
+| `wall`    | no     | The mat behind the window on the wall, `mat1` to `mat6`. Give one when the ground is `dark`, so the wall stays light. |
 | `exhibit` | no     | A working piece made in code: `cited`, `recording`, `run`, `day` or `warp`. The page does not show these at present; the line is kept so they are not lost. |
 | `says`    | no     | What the crew says on the Intro board when this project is pointed at. |
 | `group`   | no     | The folder name of a collection this project is part of. See "Several projects behind one tile". |
@@ -117,6 +116,7 @@ Under a `# ` section, or under a `## ` part of it, each line is one of these:
 | `point: one sentence` | The one sentence to remember, shown in darker ink. One per part. |
 | `slot: what goes here` | An empty slot, for something you do not have yet. |
 | `![what it shows](before.png)` | A picture or a clip from this folder, shown small. |
+| `wide: ![what it shows](workflow.svg)` | The same, with more room: for a diagram that has words to read. |
 | `widget: models` | A piece you can press, made in code. Only `models` exists. One per part. |
 
 They are shown in the order you write them. For example:
@@ -139,6 +139,15 @@ stars, underscores and links are shown as typed.
 
 Pictures stay small on the page, about a third of the column. The words carry
 the page; a picture supports them.
+
+A diagram is the exception, because its labels have to be read. Put `wide:` in
+front of the picture line and it gets about three quarters of the column, and
+shrinks to fit a phone. A wide `svg` from the project's folder is put into the
+page itself, so it can use the site's own colours and letters: write its
+colours as `var(--ink)`, with `--ink`, `--soft`, `--line`, `--paper`,
+`--live` and `--live-tint` to choose from, and never as a hex code: the colours
+are the palette's, and change with it. Keep such a diagram to about six
+blocks, three across, so it can still be read on a phone.
 
 ## 5. Leave things out freely
 
@@ -172,6 +181,9 @@ That is all that makes a folder a collection: other projects name it.
   name shows that project beside it, written like any other, without leaving
   the page. The first one is shown to begin with.
 - A project in a collection is always shown in full: there is no Short version.
+- A project in a collection has no tile, so its page has no small picture under
+  the name. Its first `wide:` picture is shown there instead, wherever in the
+  file it is written, and not in its section.
 - Its address is the collection's, with its folder name after a `#`:
   `/work/automations#lead-finder`.
 - The collection's own `project.md` gives the tile its `name` and `does` line.

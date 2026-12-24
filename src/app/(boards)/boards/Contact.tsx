@@ -22,14 +22,14 @@ type Phase = 'write' | 'carry' | 'home';
 type CopyState = 'idle' | 'copied' | 'failed';
 const COPY: Record<CopyState, string> = { idle: 'Copy', copied: 'Copied', failed: 'Copy failed' };
 
-// The portrait stands to the right of the letter, or small in the corner on a narrow board
+// The portrait stands in the middle of the board's right half, or small in the corner on a narrow board
 function place(W: number, H: number): Place {
   if (W < 860) {
     const scale = Math.max(0.25, Math.min(0.5, (H - 400) / 532));
-    return { s: scale, x: W - 469 * scale - 10, y: H - 96 - 516 * scale }; // clear of the links, which take two lines here
+    return { s: scale, x: W - 469 * scale - 10, y: H - 116 - 516 * scale }; // clear of the links, which take two rows here
   }
   const scale = Math.max(0.3, Math.min((H - 110) / 532, W * 0.34 / 469, 1.1));
-  return { s: scale, x: Math.min(W - 469 * scale - 60, W * 0.56 + 20), y: H - 34 - 516 * scale };
+  return { s: scale, x: W * 0.75 - 469 * scale / 2, y: H / 2 - 280 * scale }; // her dots start 44 down the 516 box, so their middle is 280
 }
 
 export function Contact() {
@@ -219,6 +219,7 @@ export function Contact() {
       <canvas ref={canvas} aria-hidden />
       <h2 className={s.srOnly}>Contact</h2>
 
+      <div className={s.desk}>
       <form ref={note} className={s.note} data-gone={folded || undefined} inert={folded} onSubmit={send}>
         <p className={s.lines}>
           Hi Nidhi,<br />
@@ -242,6 +243,19 @@ export function Contact() {
         <button type="submit" className={s.go}>Give it to the crew</button>
       </form>
 
+
+      <ul className={s.links}>
+        <li className={s.mail}>
+          <a href={`mailto:${email}`}>{email}</a>
+          <button type="button" onClick={copyEmail}>{COPY[copy]}</button>
+          <span role="status" className={s.srOnly}>{copy === 'copied' ? 'Email address copied' : copy === 'failed' ? 'Copying failed. Select the address instead.' : ''}</span>
+        </li>
+        <li><a href={href('LinkedIn')} target="_blank" rel="noreferrer">LinkedIn</a></li>
+        <li><a href={href('GitHub')} target="_blank" rel="noreferrer">GitHub</a></li>
+        <li><a href={href('Resume')} target="_blank" rel="noreferrer">Résumé</a></li>
+      </ul>
+      </div>
+
       <div className={s.tell} data-on={phase !== 'write' || undefined} role="status">
         {phase === 'carry' && <><h3>Off it goes.</h3><p>You can grab it, if you want to make their day harder.</p></>}
         {phase === 'home' && (
@@ -255,17 +269,6 @@ export function Contact() {
           </>
         )}
       </div>
-
-      <ul className={s.links}>
-        <li>
-          <a href={`mailto:${email}`}>{email}</a>
-          <button type="button" onClick={copyEmail}>{COPY[copy]}</button>
-          <span role="status" className={s.srOnly}>{copy === 'copied' ? 'Email address copied' : copy === 'failed' ? 'Copying failed. Select the address instead.' : ''}</span>
-        </li>
-        <li><a href={href('LinkedIn')} target="_blank" rel="noreferrer">LinkedIn</a></li>
-        <li><a href={href('GitHub')} target="_blank" rel="noreferrer">GitHub</a></li>
-        <li><a href={href('Resume')} target="_blank" rel="noreferrer">Résumé</a></li>
-      </ul>
     </div>
   );
 }

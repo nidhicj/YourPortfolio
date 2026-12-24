@@ -5,7 +5,7 @@ stack: Python, FastAPI, PostgreSQL, Next.js, TypeScript, OpenRouter
 role: Sole engineer, for a client
 year: 2026
 order: 0
-ground: #e6ebe3
+ground: mat3
 window: summary
 says: Notes drafted, briefs ready. Nobody sends a word until the coach has read it.
 ---

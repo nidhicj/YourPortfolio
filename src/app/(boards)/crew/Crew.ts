@@ -1,6 +1,6 @@
 // One crowd of small agents with eyes, legs and cat ears. They stand in one of
-// two ways: as a portrait drawn from a photo (Contact), or in ranks behind a
-// small figure of Nidhi (Intro). Ported from archives/sketch-2026-12-17/v3/crew.js
+// three ways: as a portrait drawn from a photo (Contact), in ranks behind a
+// small figure of Nidhi (Intro), or as a few in a row (Work). Ported from archives/sketch-2026-12-17/v3/crew.js
 // and archives/sketch-2026-12-18-intro/army.html.
 
 import { tones } from '../palette';
@@ -23,13 +23,20 @@ const FEET = 516;     // the photo's y where the figure stands
 const WORKERS = 90;   // the first agents can be given jobs; the rest only hold the portrait
 const REACH = 66;     // px around the pointer in which agents step aside
 
-// The ranks, in their own units before scaling: 15 rows of 8 on each side of a
-// middle aisle, with a cross aisle after every fifth row.
-const ROWS = 15;
+// The ranks, in their own units before scaling: 12 rows of 8 on each side of a
+// middle aisle, with a cross aisle after every fourth row. The back row is 0.6
+// of the size of the front one: far enough to look far, near enough to stay a cat.
+const ROWS = 12;
+const BLOCK = 4;
+const FAR = 0.6;
 const COLS = 8;
 /** The room the ranks take, figure included, at scale 1. */
-export const RANKS = { w: 400, h: 404 };
-/** A place in the ranks. `k` is how near the row is: 0.5 at the back, 1 at the front. */
+export const RANKS = { w: 400, h: 362 };
+/** The row: how many stand in it, the px from one to the next, and the radius of each, at scale 1. */
+export const ROW = { n: 7, gap: 21, r: 7 };
+/** How the crew stands. */
+export type Form = 'portrait' | 'ranks' | 'row';
+/** A place in the ranks. `k` is how near the row is: 0.6 at the back, 1 at the front. */
 export interface Rank { k: number; side: -1 | 1; row: number; col: number }
 /** Where the ranks stand on the canvas, once built. */
 export interface Field { s: number; cx: number; top: number; front: number; me: Point }
@@ -43,7 +50,7 @@ export function getPhoto() {
 }
 
 export type Point = [number, number];
-/** Where the portrait or the ranks stand on a canvas: scale, and the top left corner. */
+/** Where the portrait or the ranks stand on a canvas: scale, and the top left corner. For the row, the feet of its first agent. */
 export interface Place { s: number; x: number; y: number }
 
 export interface Agent {
@@ -98,11 +105,11 @@ export class Crew {
   constructor(
     private readonly canvas: HTMLCanvasElement,
     private readonly place: (w: number, h: number) => Place,
-    private readonly inRanks = false,
+    private readonly form: Form = 'portrait',
   ) {
     this.g = canvas.getContext('2d')!;
     const host = canvas.parentElement!;
-    const img = inRanks ? null : getPhoto(); // the ranks need no photo
+    const img = form === 'portrait' ? getPhoto() : null; // only the portrait needs the photo
 
     const move = (e: PointerEvent) => {
       const r = canvas.getBoundingClientRect();
@@ -163,10 +170,10 @@ export class Crew {
     return [P.x + ix * P.s, P.y + iy * P.s];
   }
 
-  /** How near a height of the ranks is: 0.5 at the back row, 1 at the front. */
+  /** How near a height of the ranks is: 0.6 at the back row, 1 at the front. */
   depth(y: number) {
     const F = this.field!;
-    return 0.5 + 0.5 * clamp((y - F.top) / (F.front - F.top), -0.4, 1.2);
+    return FAR + (1 - FAR) * clamp((y - F.top) / (F.front - F.top), -0.4, 1.2);
   }
 
   // Gives every agent a place and a size.
@@ -174,14 +181,14 @@ export class Crew {
     const W = this.w = this.canvas.clientWidth;
     const H = this.h = this.canvas.clientHeight;
     if (!W || !H) return;
-    if (!this.inRanks && !getPhoto().naturalWidth) return;
+    if (this.form === 'portrait' && !getPhoto().naturalWidth) return;
     const dpr = this.dpr = Math.min(2, window.devicePixelRatio || 1);
     this.canvas.width = W * dpr;
     this.canvas.height = H * dpr;
     this.font = `600 13px ${getComputedStyle(this.canvas).fontFamily}`;
 
     const P = this.P = this.place(W, H);
-    const homes = this.inRanks ? this.ranks(P) : this.portrait(P);
+    const homes = this.form === 'ranks' ? this.ranks(P) : this.form === 'row' ? this.row(P) : this.portrait(P);
     if (!homes) return;
     // Shuffled, so the workers come from all over the portrait
     for (let i = homes.length - 1; i > 0; i--) {
@@ -249,17 +256,17 @@ export class Crew {
     let y = P.y;
     let top = y;
     for (let row = 0; row < ROWS; row++) {
-      const k = 0.5 + 0.5 * row / (ROWS - 1);
-      if (row === 5 || row === 10) y += 16 * k * s;
+      const k = FAR + (1 - FAR) * row / (ROWS - 1);
+      if (row && row % BLOCK === 0) y += 16 * k * s;
       y += 27 * k * s;
       if (!row) top = y;
       for (const side of [-1, 1] as const) {
         for (let col = 0; col < COLS; col++) {
-          const home: Home = { hx: cx + side * (20 + (col + 0.5) * 22) * k * s, hy: y, r0: 5.2 * k * Math.max(s, 0.72), rank: { k, side, row, col } }; // on a small board the ranks close up, but the near rows stay cats
+          const home: Home = { hx: cx + side * (20 + (col + 0.5) * 22) * k * s, hy: y, r0: Math.max(5.2 * k * Math.max(s, 0.72), 3.2), rank: { k, side, row, col } }; // on a small board the ranks close up, but every row stays cats: at 3 and under an agent is drawn as a dot
           // Three who are cited, always the same ones
-          if (side < 0 && row === 12 && col === 4) home.src = 1;
-          if (side > 0 && row === 8 && col === 2) home.src = 2;
-          if (side < 0 && row === 4 && col === 6) home.src = 3;
+          if (side < 0 && row === 9 && col === 4) home.src = 1;
+          if (side > 0 && row === 5 && col === 2) home.src = 2;
+          if (side < 0 && row === 1 && col === 6) home.src = 3;
           homes.push(home);
         }
       }
@@ -267,6 +274,13 @@ export class Crew {
     this.field = { s, cx, top, front: y, me: [cx, y + 44 * s] };
     this.floor = y;
     return homes;
+  }
+
+  // The row: a few full-size agents side by side, standing on the line the place gives.
+  private row(P: Place): Home[] {
+    this.field = null;
+    this.floor = P.y;
+    return Array.from({ length: ROW.n }, (_, i) => ({ hx: P.x + i * ROW.gap * P.s, hy: P.y - ROW.r * 1.62, r0: ROW.r }));
   }
 
   private step(now: number) {
@@ -417,9 +431,9 @@ export class Crew {
     g.stroke();
   }
 
-  // With no act running, a few are never quite in their place. In the ranks they all keep still.
+  // With no act running, a few of the portrait are never quite in their place. In the ranks and the row they all keep still.
   private idle(i: number, now: number, T: Target) {
-    if (this.field) return false;
+    if (this.form !== 'portrait') return false;
     const P = this.P!;
     const f = this.floor;
     T.k = 0.04;

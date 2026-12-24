@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 198" role="img" font-family="var(--font-ui), 'Hanken Grotesk', system-ui, sans-serif">
+  <title>The morning timesheet check, from the team's hours to one email per person</title>
+  <rect x="0.5" y="0.5" width="135" height="83" rx="8" fill="var(--live-tint)" stroke="var(--live-tint)"/>
+  <text x="11" y="19" font-size="10" font-weight="600" fill="var(--live)">1</text>
+  <text font-size="12" font-weight="500" fill="var(--ink)"><tspan x="11" y="36">Tuesday to Friday</tspan><tspan x="11" y="51">mornings, the check</tspan><tspan x="11" y="66">starts on its own</tspan></text>
+  <rect x="156.5" y="0.5" width="135" height="83" rx="8" fill="var(--paper)" stroke="var(--line)"/>
+  <text x="167" y="19" font-size="10" font-weight="600" fill="var(--live)">2</text>
+  <text font-size="12" font-weight="500" fill="var(--ink)"><tspan x="167" y="36">Gather the team,</tspan><tspan x="167" y="51">their hours and</tspan><tspan x="167" y="66">their time off</tspan></text>
+  <text x="281" y="19" font-size="10" text-anchor="end" fill="var(--soft)">Jira</text>
+  <rect x="312.5" y="0.5" width="135" height="83" rx="8" fill="var(--paper)" stroke="var(--line)"/>
+  <text x="323" y="19" font-size="10" font-weight="600" fill="var(--live)">3</text>
+  <text font-size="12" font-weight="500" fill="var(--ink)"><tspan x="323" y="36">Work out who is</tspan><tspan x="323" y="51">short on hours</tspan><tspan x="323" y="66">this week</tspan></text>
+  <rect x="312.5" y="114.5" width="135" height="83" rx="8" fill="var(--paper)" stroke="var(--line)"/>
+  <text x="323" y="133" font-size="10" font-weight="600" fill="var(--live)">4</text>
+  <text font-size="12" font-weight="500" fill="var(--ink)"><tspan x="323" y="150">Check every entry</tspan><tspan x="323" y="165">against the</tspan><tspan x="323" y="180">client's rules</tspan></text>
+  <rect x="156.5" y="114.5" width="135" height="83" rx="8" fill="var(--paper)" stroke="var(--line)"/>
+  <text x="167" y="133" font-size="10" font-weight="600" fill="var(--live)">5</text>
+  <text font-size="12" font-weight="500" fill="var(--ink)"><tspan x="167" y="150">Bring both results</tspan><tspan x="167" y="165">together, person</tspan><tspan x="167" y="180">by person</tspan></text>
+  <rect x="0.5" y="114.5" width="135" height="83" rx="8" fill="var(--live)" stroke="var(--live)"/>
+  <text x="11" y="133" font-size="10" font-weight="600" fill="var(--paper)">6</text>
+  <text font-size="12" font-weight="500" fill="var(--paper)"><tspan x="11" y="150">One email to each</tspan><tspan x="11" y="165">person with</tspan><tspan x="11" y="180">something to fix</tspan></text>
+  <text x="125" y="133" font-size="10" text-anchor="end" fill="var(--paper)">Gmail</text>
+  <path d="M140 42L147 42" stroke="var(--soft)" stroke-width="1.25" fill="none"/><polygon points="152,42 147,38.5 147,45.5" fill="var(--soft)"/>
+  <path d="M296 42L303 42" stroke="var(--soft)" stroke-width="1.25" fill="none"/><polygon points="308,42 303,38.5 303,45.5" fill="var(--soft)"/>
+  <path d="M380 88L380 105" stroke="var(--soft)" stroke-width="1.25" fill="none"/><polygon points="380,110 376.5,105 383.5,105" fill="var(--soft)"/>
+  <path d="M308 156L301 156" stroke="var(--soft)" stroke-width="1.25" fill="none"/><polygon points="296,156 301,152.5 301,159.5" fill="var(--soft)"/>
+  <path d="M152 156L145 156" stroke="var(--soft)" stroke-width="1.25" fill="none"/><polygon points="140,156 145,152.5 145,159.5" fill="var(--soft)"/>
+</svg>

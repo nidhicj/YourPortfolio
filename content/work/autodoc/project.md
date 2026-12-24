@@ -5,7 +5,7 @@ stack: Chrome extension, TypeScript, NestJS, Next.js, Python, FastAPI, Gemini, D
 role: Design and build, alone
 year: 2025–2026
 order: 2
-ground: #dfe6ee
+ground: mat2
 tile: /prototype/autodoc-cut.mp4
 poster: /prototype/autodoc-cut.webp
 window: guide

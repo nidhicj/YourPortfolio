@@ -4,12 +4,15 @@ import { WIDGET } from '../work/registry';
 import s from './project.module.css';
 
 // A picture or a clip from the project's folder, or an empty slot where one is still to come
-function FillView({ fill }: { fill: Fill }) {
+export function FillView({ fill }: { fill: Fill }) {
   const m = fill.media;
   if (!m) return <Slot what={fill.what} className={s.gap} />;
-  if (m.video) return <video className={s.picture} src={m.src} aria-label={fill.what} controls muted playsInline preload="metadata" />;
+  const look = fill.wide ? `${s.picture} ${s.wide}` : s.picture;
+  // A wide drawing sits in the page itself. It is one of Nidhi's own files, read when the site is built
+  if (m.svg) return <div className={look} role="img" aria-label={fill.what} dangerouslySetInnerHTML={{ __html: m.svg }} />;
+  if (m.video) return <video className={look} src={m.src} aria-label={fill.what} controls muted playsInline preload="metadata" />;
   // eslint-disable-next-line @next/next/no-img-element -- the pictures are Nidhi's own files, shown as they are
-  return <img className={s.picture} src={m.src} alt={fill.what} loading="lazy" />;
+  return <img className={look} src={m.src} alt={fill.what} loading="lazy" />;
 }
 
 function BlockView({ block: b }: { block: Block }) {

@@ -30,6 +30,8 @@ const FIRST = Math.min(...JOURNEY.map(j => j.from));
 const JOBS = JOURNEY.filter(j => !j.study).sort((a, b) => a.from - b.from);
 const at = (year: number) => `${((year - FIRST) / (TODAY - FIRST)) * 100}%`;
 function until(j: (typeof JOURNEY)[number]) {
+  // Study ends on its last year's mark, so 2019 to 2022 reads as 19 to 22.
+  if (j.study && j.to !== undefined) return j.to;
   const end = j.to === undefined ? TODAY : Math.min(j.to + 1, TODAY);
   const next = j.study ? undefined : JOBS[JOBS.indexOf(j) + 1];
   return next ? Math.min(end, next.from) : end;
@@ -148,11 +150,18 @@ export function Intro() {
         <section>
           <h2>Journey</h2>
           <div className={s.frame}>
+            {/* What each side of the scale holds: work above it, education below */}
+            <p className={s.lane}>Work experience</p>
+            <p className={s.lane} data-study>Education</p>
             <ol className={s.plot}>
               {JOURNEY.map(j => (
-                <li key={j.years} className={s.span} data-now={j.now || undefined} data-study={j.study || undefined} style={{ '--a': at(j.from), '--b': at(until(j)) } as CSSProperties}>
+                <li key={j.years} className={s.span} tabIndex={j.at || j.where ? 0 : undefined} data-now={j.now || undefined} data-study={j.study || undefined} style={{ '--a': at(j.from), '--b': at(until(j)) } as CSSProperties}>
                   <span className={s.years}>{j.years}</span>
-                  <span className={s.what}>{j.what}</span>
+                  <span className={s.what}>
+                    {j.what}
+                    {/* Who it was with, and where: closed until the row is pointed at or takes the focus */}
+                    {(j.at || j.where) && <span className={s.where}><span>{j.at && <b>{j.at}</b>}{j.where}</span></span>}
+                  </span>
                 </li>
               ))}
               <li className={s.scale} aria-hidden>

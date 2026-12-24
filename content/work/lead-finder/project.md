@@ -6,7 +6,7 @@ role: Design and build, for a client
 group: automations
 year: 2025
 order: 9
-ground: #ebe9d6
+ground: mat1
 says: Tell us what and where. We bring back the names, the numbers and the right address to write to.
 ---
 
@@ -15,7 +15,7 @@ says: Tell us what and where. We bring back the names, the numbers and the right
 <!-- Short and Full. Two or three sentences.
      What is it, in one breath? -->
 
-Building a list of businesses to contact used to mean searching Google Maps, opening each company's website, hunting for an email address and pasting it all into a spreadsheet, one business at a time. I built a client's sales team a simple screen that does it for them: type what kind of business and where, and get back a table with names, addresses, phone numbers, websites and email addresses, ready to download. The client still uses it today.
+A sales team types what kind of business they want and where, and gets back a table of names, addresses, phone numbers, websites and email addresses, ready to download. I built it as a simple screen for a client. It replaced searching Google Maps, opening each company's website, hunting for an email address and pasting it all into a spreadsheet, one business at a time. The client still uses it today.
 
 # The problem
 
@@ -49,21 +49,21 @@ A sales team that sells to local businesses of a particular kind. Someone with n
      How did you tackle it? What did you choose, and what did you give up for it? -->
 
 ## A screen, not a script
-The search itself is a small Python program, and I could have handed it over to be run from a command line. A sales team should not need one. So it has a screen with three boxes and a button, a table of results, and a download that is named after the search so files do not get mixed up.
+The sales team runs it themselves, with no command line. The search itself is a small Python program, and I could have handed it over as one. Instead it has a screen with three boxes and a button, a table of results, and a download that is named after the search so files do not get mixed up.
 slot: the screen with a made-up search and made-up businesses
 point: If the people it is for cannot run it, it is not finished.
 
 ## Every business once
-A wide search comes back from Google Maps in several pages, and the same business can turn up more than once. The tool collects every page, then keeps each business a single time before it looks anything up.
+Each business is on the list once. A wide search comes back from Google Maps in several pages, and the same business can turn up more than once. The tool collects every page, then keeps each business a single time before it looks anything up.
 point: Nobody on the list is written to twice because they were listed twice.
 
 ## The right address, not every address
-A website can show many email addresses, and most are not the one to write to. The tool looks where a person would look: the contact, about and support pages, and links on the home page that lead to them. It reads addresses even when they are written out as "name at company". Then it ranks what it found. An address at the company's own domain, found on a contact page, comes first. Addresses that say "no reply" go to the bottom. Only the best few are kept.
+The team gets the address most likely to be read. A website can show many email addresses, and most are not the one to write to. The tool looks where a person would look: the contact, about and support pages, and links on the home page that lead to them. It reads addresses even when they are written out as "name at company". Then it ranks what it found. An address at the company's own domain, found on a contact page, comes first. Addresses that say "no reply" go to the bottom. Only the best few are kept.
 slot: a drawing: several addresses found on a made-up site, and the one that is kept
 point: Fewer addresses, and better ones.
 
 ## One bad website never stops the search
-Some sites are slow, and some are down. Each one is given a few seconds. If a business cannot be read, it is passed over and the search goes on, so the team always gets a list.
+The team always gets a list, even when some websites are slow or down. Each one is given a few seconds. If a business cannot be read, it is passed over and the search goes on.
 point: A list with one gap is better than no list.
 
 # What was built
@@ -72,17 +72,17 @@ point: A list with one gap is better than no list.
      What did you actually make and do? -->
 
 ## The search
-It turns the place typed in into a point on the map, asks Google Maps for every matching business within the chosen distance, and collects each one's name, address, phone number, website and status.
+Every matching business within the chosen distance is found, with its name, address, phone number, website and status. The tool turns the place typed in into a point on the map and asks Google Maps for them.
 
 ## The email finder
-For each business with a website, it opens the pages most likely to hold contact details, all at once so the wait stays short, and picks out the best addresses.
-slot: a drawn flow: search, businesses, their websites, one list
+Each business with a website comes back with its best email addresses. The tool opens the pages most likely to hold contact details, all at once so the wait stays short, and picks them out.
+wide: ![A search as six steps: a kind of business, a place and a distance are typed in, the place is found on the map, matching businesses and their details are collected, their websites are searched for an email address, and one table comes back](workflow.svg)
 
 ## The screen
 One page in a browser: the three boxes, a button, a message while it works, the finished table, and a button to download it as a spreadsheet file.
 
 ## One person, the whole tool
-The search, the email finder and the screen: I designed, built and verified all of it.
+The client dealt with one person for the whole tool. The search, the email finder and the screen: I designed, built and verified them.
 
 # Results
 

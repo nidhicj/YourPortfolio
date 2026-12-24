@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Work page: four ways to make it lively</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Tokens and tile styles are copied from src/app/(boards): rail.module.css, boards/work.module.css, work/windows.module.css */
+:root {
+  --wall-1: #f8f9f8; --wall-2: #f1f4f2; --wall-3: #eaeeeb; --wall-4: #e2e8e4;
+  --ink: #1d2523; --soft: #59645f; --line: #d5dcd8; --live: #1f6256; --paper: #ffffff;
+  --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
+  --text: 17px; --text-s: 15px; --text-l: 20px; --text-xl: 26px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--wall-1); color: var(--ink); font: 400 var(--text)/1.5 'Hanken Grotesk', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+.page { max-width: 1240px; margin: 0 auto; padding: 56px 28px 96px; }
+.page > header { max-width: 62ch; margin-bottom: 44px; }
+h1 { font-size: 34px; font-weight: 500; line-height: 1.15; letter-spacing: -0.01em; }
+.page > header p { margin-top: 12px; color: var(--soft); }
+
+/* One option: its name and what to do on the left of a rule, the board under it */
+.option { margin-top: 56px; }
+.option > header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.option h2 { font-size: var(--text-l); font-weight: 600; }
+.option h2 i { font-style: normal; color: var(--live); margin-right: 8px; font-variant-numeric: tabular-nums; }
+.option .how { color: var(--soft); font-size: var(--text-s); }
+.option .why { max-width: 70ch; margin-top: 12px; color: var(--soft); font-size: var(--text-s); }
+.board { position: relative; margin-top: 18px; padding: 30px 34px 36px; border-radius: 10px; background: var(--wall-2); box-shadow: 0 0 0 1px var(--line); }
+.board h3 { font-size: var(--text-xl); font-weight: 500; line-height: 1.2; }
+
+/* ── The wall, as it is on the site ─────────────────────────────────────── */
+.wall { margin-top: 14px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.cell { position: relative; min-width: 0; display: flex; flex-direction: column; padding: 25px 25px 0; border: 2px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--paper); color: var(--ink); font: inherit; text-align: left; cursor: pointer; transition: border-color 0.2s, translate 0.4s var(--ease), box-shadow 0.4s var(--ease), opacity 0.35s; }
+.cell[data-open] { border-color: var(--soft); translate: 0 -4px; box-shadow: 0 18px 30px -20px rgb(29 37 35 / 0.45); }
+.cell[data-open] .art { --rise: -6%; }
+.cell:focus-visible { outline: 2px solid var(--live); outline-offset: 2px; }
+.art { position: relative; aspect-ratio: 4 / 3; container-type: inline-size; border-radius: 4px; overflow: hidden; background: var(--ground, var(--line)); }
+.label { flex: none; padding: 11px 5px 13px; line-height: 1.35; }
+.label b { display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.label span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; min-height: 2.7em; font-size: var(--text-s); color: var(--soft); overflow: hidden; }
+
+.win { position: absolute; left: 9%; right: 9%; top: 12%; bottom: -8%; display: flex; flex-direction: column; border-radius: 0.6em 0.6em 0 0; overflow: hidden; background: #fff; color: var(--ink); font-size: 4.7cqw; line-height: 1.4; box-shadow: 0 0 0 1px rgb(29 37 35 / 0.07), 0 1.2em 2.2em -1em rgb(29 37 35 / 0.35); translate: 0 var(--rise, 0); transition: translate 0.45s var(--ease); }
+.win[data-dark] { background: #161c1a; color: #dfe8e3; }
+.win :where(span, i, b) { display: block; font-style: normal; }
+.head { flex: none; display: flex; align-items: center; gap: 0.55em; height: 2.1em; padding: 0 0.95em; border-bottom: 1px solid #e6ebe8; font-size: 0.91em; color: var(--soft); }
+.head::before { content: ''; width: 0.55em; height: 0.55em; border-radius: 50%; background: var(--live); }
+.win[data-dark] .head { border-color: #2a3330; color: #9aa8a2; }
+.win[data-dark] .head::before { background: #6fc3a8; }
+.body { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 0.7em; padding: 0.95em 1.05em 2.6em; }
+.body[data-bare] { padding: 0; }
+.key { font-size: 1.09em; font-weight: 600; line-height: 1.3; }
+.key > * { display: inline-block; vertical-align: 0.08em; }
+.bar { height: 0.43em; border-radius: 0.26em; background: #e3e9e6; transform-origin: left; }
+.chip { padding: 0 0.52em; border-radius: 0.35em; background: #cfe5db; color: #1f6256; font-size: 0.87em; font-weight: 600; line-height: 1.6; white-space: nowrap; }
+.chip[data-kind='warn'] { background: #f1e8d0; color: #6b5a22; }
+.key .chip { font-size: 0.8em; }
+.line { display: flex; align-items: center; gap: 0.7em; }
+.line > :first-child { flex: 1; min-width: 0; }
+.btn { display: inline-block; padding: 0.1em 0.8em; border-radius: 0.43em; box-shadow: 0 0 0 1px var(--line); font-size: 0.91em; font-weight: 600; }
+.btn[data-solid] { background: var(--live); color: #fff; box-shadow: none; }
+.ask { align-self: flex-end; padding: 0.26em 0.8em; border-radius: 0.7em; background: #2a3330; }
+.cite { display: inline-block; padding: 0 0.4em; border-radius: 0.3em; background: #2a3330; color: #9fd8c4; font-size: 0.83em; font-weight: 600; }
+.win .inl { display: inline; }
+/* Projection Mapper stands in for its clip here: a surface, and the picture fitted to it */
+.map { position: absolute; inset: 0; background: #0c0c10 repeating-linear-gradient(90deg, rgb(255 255 255 / 0.07) 0 1px, transparent 1px 9%), repeating-linear-gradient(0deg, rgb(255 255 255 / 0.07) 0 1px, transparent 1px 12%); }
+.map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.map polygon { fill: none; stroke: #8f8c9a; stroke-width: 0.7; stroke-dasharray: 2.2 2; vector-effect: non-scaling-stroke; }
+.beam { position: absolute; inset: 0; background: #f08a1c; clip-path: polygon(12% 20%, 58% 34.3%, 58% 88.6%, 12% 94.3%); transition: clip-path 0.9s var(--ease); }
+
+/* ── Option 1: a window plays its moment. At rest a tile shows the finished window;
+   while it plays, each part waits for its turn (data-at, in ms) and then comes on. ── */
+[data-at] { transition: opacity 0.25s, scale 0.4s var(--ease); }
+.cell[data-play] [data-at]:not([data-on], [data-keep]) { opacity: 0; }
+.cell[data-play] .chip[data-at]:not([data-on], [data-keep]) { scale: 0.8; }
+.cell[data-play] .ask[data-at]:not([data-on]) { scale: 0.9; }
+.cell[data-play] .bar[data-at]:not([data-on]) { opacity: 1; scale: 0 1; }
+.cell[data-play] .bar[data-at] { transition: scale 0.55s var(--ease); }
+.cell[data-play] .beam:not([data-on]) { clip-path: polygon(30% 16%, 94% 16%, 94% 80%, 30% 80%); }
+.btn[data-on] { animation: press 0.4s var(--ease); }
+.chip[data-keep][data-on] { animation: land 0.45s var(--ease); }
+@keyframes press { 35% { scale: 0.9; } }
+@keyframes land { from { scale: 0.8; } }
+
+/* ── Option 2: the tasks a visitor can hand over ───────────────────────── */
+.tray { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+.tray > span { margin-right: 4px; color: var(--soft); font-size: var(--text-s); }
+.task { padding: 6px 13px; border: 0; border-radius: 7px; background: var(--paper); box-shadow: 0 0 0 1px var(--line); color: var(--ink); font: 500 var(--text-s)/1.4 inherit; font-family: inherit; cursor: pointer; transition: background 0.2s, color 0.2s, box-shadow 0.2s; }
+.task:hover { box-shadow: 0 0 0 1px var(--soft); }
+.task[aria-pressed='true'] { background: var(--live); color: #fff; box-shadow: none; }
+.task:focus-visible { outline: 2px solid var(--live); outline-offset: 2px; }
+.wall[data-pick] .cell:not([data-open]) { opacity: 0.42; }
+
+/* ── Option 3: the crew's canvas lies over the board and takes no clicks ── */
+.board[data-crew] .wall { margin-top: 34px; }
+.board canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+
+/* ── Option 4: the cells are dealt onto the wall ───────────────────────── */
+.wall[data-wait] .cell { opacity: 0; }
+.wall[data-deal] .cell { animation: deal 0.65s var(--ease) both; animation-delay: calc(var(--i) * 95ms); }
+@keyframes deal { from { opacity: 0; translate: 0 26px; rotate: -1.6deg; } }
+.again { margin-left: auto; padding: 5px 12px; border: 0; border-radius: 7px; background: var(--paper); box-shadow: 0 0 0 1px var(--line); color: var(--ink); font: 500 var(--text-s)/1.4 inherit; font-family: inherit; cursor: pointer; }
+.again:hover { box-shadow: 0 0 0 1px var(--soft); }
+.again:focus-visible { outline: 2px solid var(--live); outline-offset: 2px; }
+
+@media (max-width: 980px) { .wall { grid-template-columns: repeat(2, minmax(0, 1fr)); } .board { padding: 24px 20px 26px; } }
+@media (max-width: 520px) { .wall { grid-template-columns: minmax(0, 1fr); } .page { padding: 36px 16px 72px; } }
+@media (prefers-reduced-motion: reduce) {
+  .cell, .win, .beam, [data-at] { transition: none; }
+  .wall[data-deal] .cell, .btn[data-on], .chip[data-keep][data-on] { animation: none; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>Work page: four ways to make it lively</h1>
+    <p>Each board below is the Work wall with one idea switched on, so they can be judged one at a time. Colours, type and tiles are the site's own.</p>
+  </header>
+
+  <section class="option">
+    <header><h2><i>1</i>Windows that do their job</h2><span class="how">Point at a tile, or tap it</span></header>
+    <p class="why">The window in each tile plays the one moment the project is for: a draft approved, an answer written with its source, a check-in sent and its reply filed, a picture fitted to a wall.</p>
+    <div class="board"><h3>Work</h3><div class="wall" data-wall data-plays></div></div>
+  </section>
+
+  <section class="option">
+    <header><h2><i>2</i>Hand me a task</h2><span class="how">Pick a task above the wall</span></header>
+    <p class="why">A visitor starts from what they need done. The project that does it comes forward and plays; the rest step back.</p>
+    <div class="board">
+      <h3>Work</h3>
+      <div class="tray" id="tray">
+        <span>What do you need done?</span>
+        <button class="task" type="button" data-for="health" aria-pressed="false">Write up my sessions</button>
+        <button class="task" type="button" data-for="lumen" aria-pressed="false">Answer from my documents</button>
+        <button class="task" type="button" data-for="checkin" aria-pressed="false">Send check-ins on time</button>
+        <button class="task" type="button" data-for="mapper" aria-pressed="false">Fit video onto a wall</button>
+      </div>
+      <div class="wall" data-wall id="picked"></div>
+    </div>
+  </section>
+
+  <section class="option">
+    <header><h2><i>3</i>The crew visits the wall</h2><span class="how">Point at a tile, then move to another</span></header>
+    <p class="why">A few of the agents from the Intro wait beside the heading. They walk to the tile being pointed at, stand along its top edge and watch the pointer.</p>
+    <div class="board" data-crew><h3><span id="crewHead">Work</span></h3><div class="wall" data-wall id="visited"></div><canvas id="crew" aria-hidden="true"></canvas></div>
+  </section>
+
+  <section class="option">
+    <header><h2><i>4</i>Tiles dealt onto the wall</h2><span class="how">Plays once when the board comes into view</span><button class="again" type="button" id="again">Deal again</button></header>
+    <p class="why">When the Work board opens, the tiles settle in one after another. It happens once a visit and nothing loops afterwards.</p>
+    <div class="board"><h3>Work</h3><div class="wall" data-wall id="dealt"></div></div>
+  </section>
+</div>
+
+<template id="tiles">
+  <button class="cell" type="button" data-id="health" style="--ground:#e6ebe3;--i:0">
+    <span class="art" aria-hidden="true"><span class="win"><span class="head">Session summary</span><span class="body">
+      <span class="key">AI draft <span class="chip" data-kind="warn" data-keep data-at="1500" data-say="Approved" data-kind-on="">Waiting for you</span></span>
+      <i class="bar" style="width:94%" data-at="150"></i><i class="bar" style="width:80%" data-at="330"></i><i class="bar" style="width:88%" data-at="510"></i>
+      <span><span class="btn" data-solid data-keep data-at="1250">Approve</span> <span class="btn">Edit</span></span>
+    </span></span></span>
+    <span class="label"><b>Health Coach Platform</b> <span>Gives a health coach their evenings back</span></span>
+  </button>
+  <button class="cell" type="button" data-id="lumen" style="--ground:#dfe7e3;--i:1">
+    <span class="art" aria-hidden="true"><span class="win" data-dark><span class="head">Lumen</span><span class="body">
+      <span class="ask" data-at="150">Explain the thesis in layman's terms</span>
+      <span><span class="inl" data-at="750" data-type>The thesis investigates how to recognize human emotions when a person is wearing a face mask</span> <b class="cite" data-at="2850">[2]</b></span>
+    </span></span></span>
+    <span class="label"><b>Lumen</b> <span>Answers questions about your documents</span></span>
+  </button>
+  <button class="cell" type="button" data-id="checkin" style="--ground:#f1e8d0;--i:2">
+    <span class="art" aria-hidden="true"><span class="win"><span class="head">Check-in</span><span class="body">
+      <span class="line"><span class="key">Daily check-in</span><span class="chip" data-at="500">Sent on time</span></span>
+      <i class="bar" style="width:86%" data-at="150"></i><i class="bar" style="width:62%" data-at="320"></i>
+      <span class="line"><span class="key" data-at="1150">Reply</span><span class="chip" data-at="1950">Read and filed</span></span>
+      <i class="bar" style="width:74%" data-at="1350"></i>
+    </span></span></span>
+    <span class="label"><b>Check-in Agent</b> <span>Sends emails on time and reads the replies</span></span>
+  </button>
+  <button class="cell" type="button" data-id="mapper" style="--ground:#e6e4ec;--i:3">
+    <span class="art" aria-hidden="true"><span class="win" data-dark><span class="head">Projection Mapper</span><span class="body" data-bare>
+      <span class="map"><i class="beam" data-keep data-at="450"></i><svg viewBox="0 0 100 70" preserveAspectRatio="none"><polygon points="12,14 58,24 58,62 12,66"/></svg></span>
+    </span></span></span>
+    <span class="label"><b>Projection Mapper</b> <span>Fits video onto uneven walls</span></span>
+  </button>
+</template>
+
+<script>
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = (q, el = document) => el.querySelector(q);
+const $$ = (q, el = document) => [...el.querySelectorAll(q)];
+
+// Every wall gets the same four tiles
+for (const wall of $$('[data-wall]')) wall.append($('#tiles').content.cloneNode(true));
+
+// ── Playing a window ──────────────────────────────────────────────────────
+// A part with data-at comes on that many ms after the tile is opened. It may
+// change its words (data-say) or its colour (data-kind-on), or be typed out.
+const clocks = new WeakMap();
+function rest(cell) {
+  for (const c of clocks.get(cell) ?? []) { clearTimeout(c); clearInterval(c); }
+  clocks.set(cell, []);
+  cell.removeAttribute('data-play');
+  for (const el of $$('[data-at]', cell)) {
+    el.removeAttribute('data-on');
+    if (el.was) { el.textContent = el.was.text; if (el.was.kind == null) el.removeAttribute('data-kind'); else el.dataset.kind = el.was.kind; }
+  }
+}
+function play(cell) {
+  rest(cell);
+  if (still) return; // the finished window is already what a still tile shows
+  const mine = clocks.get(cell);
+  cell.setAttribute('data-play', '');
+  for (const el of $$('[data-at]', cell)) {
+    if (!el.was && !el.children.length) el.was = { text: el.textContent, kind: el.dataset.kind };
+    if (el.hasAttribute('data-type')) el.textContent = '';
+    mine.push(setTimeout(() => {
+      el.setAttribute('data-on', '');
+      if (el.dataset.say) el.textContent = el.dataset.say;
+      if ('kindOn' in el.dataset) { if (el.dataset.kindOn) el.dataset.kind = el.dataset.kindOn; else el.removeAttribute('data-kind'); }
+      if (el.hasAttribute('data-type')) {
+        let n = 0;
+        const tick = setInterval(() => { el.textContent = el.was.text.slice(0, n += 2); if (n >= el.was.text.length) clearInterval(tick); }, 42);
+        mine.push(tick);
+      }
+    }, +el.dataset.at));
+  }
+}
+
+// ── Pointing at a tile, as on the site: it comes forward until the pointer leaves ──
+function wire(wall, { onOpen, onClose } = {}) {
+  const open = cell => { if (cell.hasAttribute('data-open')) return; cell.setAttribute('data-open', ''); onOpen?.(cell); };
+  const close = cell => { if (!cell.hasAttribute('data-open')) return; cell.removeAttribute('data-open'); onClose?.(cell); };
+  for (const cell of $$('.cell', wall)) {
+    cell.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') open(cell); });
+    cell.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') close(cell); });
+    cell.addEventListener('focus', () => { if (cell.matches(':focus-visible')) open(cell); });
+    cell.addEventListener('blur', () => close(cell));
+    cell.addEventListener('click', e => { // a finger has no pointing, so a tap opens and the next tap elsewhere closes
+      if (e.pointerType !== 'touch') return;
+      const was = cell.hasAttribute('data-open');
+      $$('.cell[data-open]', wall).forEach(close);
+      if (!was) open(cell);
+    });
+  }
+  return { open, close };
+}
+
+// 1. Windows that do their job
+wire($('[data-plays]'), { onOpen: play, onClose: rest });
+
+// 2. Hand me a task: the picked project stays forward and plays; picking it again lets go
+{
+  const wall = $('#picked');
+  const hand = wire(wall);
+  const tasks = $$('.task');
+  for (const task of tasks) task.addEventListener('click', () => {
+    const on = task.getAttribute('aria-pressed') !== 'true';
+    tasks.forEach(t => t.setAttribute('aria-pressed', String(on && t === task)));
+    $$('.cell', wall).forEach(c => { hand.close(c); rest(c); });
+    wall.toggleAttribute('data-pick', on);
+    if (!on) return;
+    const cell = $(`.cell[data-id="${task.dataset.for}"]`, wall);
+    hand.open(cell);
+    play(cell);
+  });
+  // While a task is picked, pointing elsewhere must not drop the picked tile
+  wall.addEventListener('pointerleave', e => {
+    const picked = tasks.find(t => t.getAttribute('aria-pressed') === 'true');
+    if (picked) hand.open($(`.cell[data-id="${picked.dataset.for}"]`, wall));
+  }, true);
+}
+
+// 3. The crew visits the wall. The agents are drawn as in crew/Crew.ts: legs, cat ears, a head and two eyes.
+{
+  const board = $('.board[data-crew]');
+  const canvas = $('#crew');
+  const g = canvas.getContext('2d');
+  const N = 7, R = 7.5, TAU = Math.PI * 2;
+  const crew = Array.from({ length: N }, (_, i) => ({ i, x: 0, y: 0, vx: 0, vy: 0, z: Math.random(), set: false }));
+  let at = null;      // the tile they are visiting
+  let ptr = null;     // the pointer, in the board's own px
+  let seen = false;
+  let W = 0, H = 0;
+
+  const size = () => {
+    const r = board.getBoundingClientRect();
+    const d = Math.min(devicePixelRatio || 1, 2);
+    W = r.width; H = r.height;
+    canvas.width = W * d; canvas.height = H * d;
+    g.setTransform(d, 0, 0, d, 0, 0);
+  };
+  // Where agent i belongs: on the tile's top edge, or in a row beside the heading
+  const place = i => {
+    const b = board.getBoundingClientRect();
+    if (at) {
+      const c = at.getBoundingClientRect();
+      const pad = Math.min(44, c.width * 0.16);
+      return [c.left - b.left + pad + i * (c.width - pad * 2) / (N - 1), c.top - b.top - R * 1.62];
+    }
+    const h = $('#crewHead').getBoundingClientRect();
+    return [h.right - b.left + 30 + i * 21, h.bottom - b.top - 4 - R * 1.62];
+  };
+  const body = (d, now) => {
+    const speed = Math.hypot(d.vx, d.vy);
+    const stride = speed > 0.3 ? Math.sin(now * 22 + d.i) * R * 0.55 : 0;
+    g.strokeStyle = g.fillStyle = at && d.i === 3 && speed < 0.3 ? '#1f6256' : '#1d2523'; // the one in the middle turns green once it has arrived
+    g.lineWidth = R * 0.24; g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(d.x - R * 0.38, d.y + R * 0.7); g.lineTo(d.x - R * 0.38 + stride, d.y + R * 1.55);
+    g.moveTo(d.x + R * 0.38, d.y + R * 0.7); g.lineTo(d.x + R * 0.38 - stride, d.y + R * 1.55);
+    g.stroke();
+    g.beginPath();
+    for (const side of [-1, 1]) {
+      g.moveTo(d.x + side * R * 0.24, d.y - R * 0.9);
+      g.lineTo(d.x + side * R * 0.9, d.y - R * 1.5);
+      g.lineTo(d.x + side * R * 0.98, d.y - R * 0.2);
+      g.closePath();
+    }
+    g.arc(d.x, d.y, R, 0, TAU);
+    g.fill();
+    const a = speed > 0.6 ? Math.atan2(d.vy, d.vx) : ptr ? Math.atan2(ptr[1] - d.y, ptr[0] - d.x) : Math.PI / 2;
+    const shut = (now * 0.7 + d.z * 9) % 4 < 0.12;
+    for (const side of [-1, 1]) {
+      const x = d.x + side * R * 0.36 + Math.cos(a) * R * 0.12;
+      const y = d.y - R * 0.14 + Math.sin(a) * R * 0.12;
+      g.beginPath();
+      if (shut) { g.strokeStyle = '#fff'; g.lineWidth = R * 0.14; g.moveTo(x - R * 0.2, y); g.lineTo(x + R * 0.2, y); g.stroke(); continue; }
+      g.fillStyle = '#fff'; g.arc(x, y, R * 0.31, 0, TAU); g.fill();
+      g.beginPath(); g.fillStyle = '#111'; g.arc(x + Math.cos(a) * R * 0.12, y + Math.sin(a) * R * 0.12, R * 0.16, 0, TAU); g.fill();
+    }
+  };
+  const frame = ms => {
+    const now = ms / 1000;
+    g.clearRect(0, 0, W, H);
+    for (const d of crew) {
+      const [tx, ty] = place(d.i);
+      if (!d.set || still) { d.x = tx; d.y = ty; d.vx = d.vy = 0; d.set = true; }
+      else {
+        // Each sets off a little after the one before it, and none runs faster than a walk
+        const k = 0.012 + d.i * 0.0012;
+        d.vx = (d.vx + (tx - d.x) * k) * 0.82;
+        d.vy = (d.vy + (ty - d.y) * k) * 0.82;
+        const v = Math.hypot(d.vx, d.vy), top = 7;
+        if (v > top) { d.vx *= top / v; d.vy *= top / v; }
+        d.x += d.vx; d.y += d.vy;
+      }
+      body(d, now);
+    }
+    if (seen && !still) requestAnimationFrame(frame);
+  };
+  const once = () => requestAnimationFrame(frame);
+
+  wire($('#visited'), { onOpen: c => { at = c; if (still) once(); }, onClose: c => { if (at === c) at = null; if (still) once(); } });
+  board.addEventListener('pointermove', e => { const b = board.getBoundingClientRect(); ptr = [e.clientX - b.left, e.clientY - b.top]; });
+  board.addEventListener('pointerleave', () => { ptr = null; });
+  new ResizeObserver(() => { size(); crew.forEach(d => { d.set = false; }); if (!seen || still) once(); }).observe(board);
+  new IntersectionObserver(([e]) => { const was = seen; seen = e.isIntersecting; if (seen && !was) once(); }).observe(board);
+}
+
+// 4. Tiles dealt onto the wall: once when the board is first seen, and again on request
+{
+  const wall = $('#dealt');
+  wire(wall);
+  const deal = () => { wall.removeAttribute('data-wait'); wall.removeAttribute('data-deal'); void wall.offsetWidth; wall.setAttribute('data-deal', ''); };
+  if (!still) {
+    wall.setAttribute('data-wait', '');
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { deal(); io.disconnect(); } }, { threshold: 0.35 });
+    io.observe(wall);
+  }
+  $('#again').addEventListener('click', deal);
+}
+</script>
+</body>
+</html>

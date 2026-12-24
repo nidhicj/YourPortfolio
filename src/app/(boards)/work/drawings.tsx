@@ -17,8 +17,8 @@ export function Claims() {
     <svg viewBox="0 0 560 320" preserveAspectRatio="xMidYMid slice" fill="none">
       {VERDICTS.map((v, i) => (
         <g key={i} transform={`translate(${50 + (i % 7) * 68} ${62 + Math.floor(i / 7) * 100})`}>
-          <rect width="56" height="86" rx="4" fill={v === 'matched' ? '#cfe5db' : '#fff'} />
-          <path transform="translate(16 30)" d={MARK[v]} stroke={v === 'matched' ? '#1f6256' : '#59645f'} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+          <rect width="56" height="86" rx="4" fill={v === 'matched' ? 'var(--live-tint)' : 'var(--paper)'} />
+          <path transform="translate(16 30)" d={MARK[v]} stroke={v === 'matched' ? 'var(--live)' : 'var(--soft)'} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
         </g>
       ))}
     </svg>
@@ -32,7 +32,7 @@ export function Ticks() {
     <svg viewBox="0 0 560 320" preserveAspectRatio="xMidYMid slice">
       {Array.from({ length: 60 }, (_, i) => {
         const tall = i === NOW ? 140 : i % 4 ? 54 : 74;
-        return <rect key={i} x={12 + i * 9} y={230 - tall} width="4" height={tall} rx="1" fill={i === NOW ? '#1f6256' : i < NOW ? '#7d6a33' : '#c8b98f'} />;
+        return <rect key={i} x={12 + i * 9} y={230 - tall} width="4" height={tall} rx="1" fill={i === NOW ? 'var(--live)' : i < NOW ? 'var(--warn-ink)' : 'var(--faint)'} />;
       })}
     </svg>
   );

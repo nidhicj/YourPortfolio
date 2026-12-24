@@ -5,13 +5,12 @@ stack: Python, FastAPI, React, OpenRouter
 role: Design and build, alone
 year: 2026
 order: 1
-ground: #17201d
-ink: #e6eeea
+ground: dark
 link: Open Lumen | https://lumen-frontend-topaz.vercel.app/
 tile: /prototype/lumen-cut.mp4
 poster: /prototype/lumen-cut.webp
 window: answer
-wall: #dfe7e3
+wall: mat1
 exhibit: cited
 says: Ask about your own documents. Every answer comes back with the passages it was built from.
 ---

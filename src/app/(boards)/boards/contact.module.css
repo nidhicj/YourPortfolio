@@ -6,10 +6,13 @@
 .stage button { border: 0; font: inherit; cursor: pointer; }
 .stage a { color: var(--live); text-underline-offset: 3px; }
 
+/* The letter with the links under it, in the middle of the board's height */
+.desk { position: absolute; left: max(56px, calc(50% - 560px)); top: 50%; width: min(25rem, calc(100% - 40px)); display: flex; flex-direction: column; gap: 40px; transform: translateY(-50%); } /* the gap is where the crew wait */
+
 /* The letter. Sending it shrinks it to the size of the envelope the crew carries. */
-.note { position: absolute; left: max(56px, calc(50% - 560px)); top: 50%; width: min(25rem, calc(100% - 40px)); padding: 26px 28px 24px; border-radius: 4px; background: var(--paper); box-shadow: 0 1px 2px rgb(var(--shadow) / 0.12), 0 16px 32px -12px rgb(var(--shadow) / 0.2); transform: translateY(-53%); transition: transform 0.5s cubic-bezier(0.5, 0, 0.8, 0.4), opacity 0.2s 0.34s; }
-.note[data-gone] { transform: translateY(-53%) scale(0.16); opacity: 0; pointer-events: none; }
-.lines { font-size: var(--text-l); line-height: 1.75; }
+.note { padding: 26px 28px 24px; border-radius: 4px; background: var(--paper); box-shadow: 0 1px 2px rgb(var(--shadow) / 0.12), 0 16px 32px -12px rgb(var(--shadow) / 0.2); transition: transform 0.5s cubic-bezier(0.5, 0, 0.8, 0.4), opacity 0.2s 0.34s; }
+.note[data-gone] { transform: scale(0.16); opacity: 0; pointer-events: none; }
+.lines { font-size: 15px; line-height: 1.75; }
 .pick { padding: 1px 8px; border-radius: 4px; background: var(--live-tint); color: var(--live); font-weight: 500; }
 .pick:hover { background: var(--live-tint-2); }
 .note input { display: block; width: 100%; padding: 2px 0; border: 0; border-bottom: 2px solid var(--rule); border-radius: 0; background: none; color: inherit; font: inherit; }
@@ -25,19 +28,27 @@
 .after { display: flex; flex-wrap: wrap; gap: 4px 20px; }
 .after button { padding: 0; background: none; color: var(--live); text-decoration: underline; text-underline-offset: 3px; }
 
-.links { position: absolute; left: max(56px, calc(50% - 560px)); bottom: 20px; display: flex; flex-wrap: wrap; gap: 4px 20px; padding: 0; list-style: none; font-size: var(--text-s); }
-.links li { display: flex; gap: 8px; }
-.links button { padding: 0; background: none; color: var(--soft); }
-.links button:hover { color: var(--live); }
+.links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 0; list-style: none; font-size: 14px; }
+.links li { display: flex; min-width: 0; border: 1px solid var(--line); border-radius: 7px; background: var(--paper); transition: border-color 0.2s; }
+.links li:hover { border-color: var(--live); }
+.links .mail { grid-column: 1 / -1; }
+.links a { flex: 1; min-width: 0; padding: 10px 14px; overflow: hidden; color: var(--ink); font-weight: 500; text-align: center; text-decoration: none; text-overflow: ellipsis; white-space: nowrap; transition: color 0.2s; }
+.links .mail a { text-align: left; }
+.links a:hover { color: var(--live); }
+.links a[target]::after { content: ' ↗'; color: var(--soft); font-weight: 400; }
+.links button { padding: 0 16px; border-left: 1px solid var(--line); border-radius: 0 6px 6px 0; background: none; color: var(--live); font-weight: 500; transition: background-color 0.2s; }
+.links button:hover { background: var(--live-tint); }
 
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 @container (max-width: 859px) {
-  .note { left: 20px; top: 16px; padding: 18px 20px; transform: none; }
-  .note[data-gone] { transform: scale(0.16); }
+  .desk { display: contents; } /* the letter goes to the top and the links to the bottom */
+  .note { position: absolute; left: 20px; top: 16px; width: min(25rem, calc(100% - 40px)); padding: 18px 20px; }
   .lines { font-size: var(--text); }
   .tell { left: 20px; top: 20px; }
-  .links { left: 20px; right: 20px; bottom: 12px; }
+  .links { position: absolute; left: 20px; right: 20px; bottom: 12px; }
+  .links li:not(.mail) a { padding-inline: 4px; }
+  .links a[target]::after { content: none; } /* no room for the arrow beside the word */
 }
 @media (max-width: 640px) { .stage { min-height: 640px; margin: -32px -18px -72px; } }
-@media (prefers-reduced-motion: reduce) { .note, .tell, .go { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .note, .tell, .go, .links li, .links a, .links button { transition: none; } }
