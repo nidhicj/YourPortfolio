@@ -40,10 +40,13 @@ type Drag = {
   startY: number;
   from: number;         // openness when grabbed
   moving: boolean;
-  lastX: number;
+  last: number;         // where the pointer last was, along the way the boards move
   lastT: number;
-  velocity: number;     // px/ms, negative = leftwards
+  velocity: number;     // px/ms, negative = leftwards (upwards on a phone)
 };
+
+// On a phone the rail is turned a quarter (rail.module.css): bars lie flat and boards come up from below.
+const PHONE = '(max-width: 640px)';
 
 export default function BoardRail() {
   const railRef = useRef<HTMLDivElement>(null);
@@ -54,6 +57,7 @@ export default function BoardRail() {
   const [active, setActive] = useState(0);
   const [hint, setHint] = useState(false);
   const [auto, setAuto] = useState(false);
+  const [tall, setTall] = useState(false); // the phone layout, for the hint's wording
 
   useEffect(() => {
     const rail = railRef.current!;
@@ -63,6 +67,7 @@ export default function BoardRail() {
     const shades = boards.map(b => b.querySelector<HTMLElement>('[data-shade]')!);
     const scenes = boards.map(b => b.querySelector<SVGElement>('[data-scene]'));
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const phone = window.matchMedia(PHONE);
 
     // GSAP tweens plain objects, so openness lives outside React. Putting it in
     // state would re-render the whole tree on every frame of a drag.
@@ -70,22 +75,37 @@ export default function BoardRail() {
     let current = 0;
     let spine = 0;
     let travel = 1;
+    let upright = false; // the phone layout: boards move up and down
+    let room = 1;        // the rail's height
+
+    // How far board i slides. Sideways, every board goes the same distance. On a phone a board
+    // comes up from its place in the stack of bars to the top, so each has its own.
+    const reach = (i: number) => (upright ? Math.max(1, room - (BOARDS.length - i) * spine) : travel);
 
     // ── Positions ──
     function render() {
       boards.forEach((el, i) => {
-        const parked = i * spine;
-        const x = i === 0 ? 0 : parked + (1 - open[i].v) * travel;
-        el.style.transform = `translate3d(${x}px,0,0)`;
         const covered = i < LAST ? open[i + 1].v : 0;
-        inners[i].style.transform = reduced.matches ? '' : `translate3d(${-covered * FEEL.parallax}px,0,0)`;
+        if (upright) {
+          el.style.transform = `translate3d(0,${i === 0 ? 0 : (1 - open[i].v) * reach(i)}px,0)`;
+          inners[i].style.transform = reduced.matches ? '' : `translate3d(0,${-covered * FEEL.parallax}px,0)`;
+        } else {
+          const parked = i * spine;
+          const x = i === 0 ? 0 : parked + (1 - open[i].v) * travel;
+          el.style.transform = `translate3d(${x}px,0,0)`;
+          inners[i].style.transform = reduced.matches ? '' : `translate3d(${-covered * FEEL.parallax}px,0,0)`;
+        }
         shades[i].style.opacity = String(covered * 0.5);
         scenes[i]?.style.setProperty('--pull', covered.toFixed(4)); // drawings react to the pull
       });
     }
 
     function measure() {
-      spine = boards[0].querySelector<HTMLElement>('[data-spine]')!.offsetWidth;
+      upright = phone.matches;
+      setTall(upright);
+      room = rail.clientHeight;
+      const first = boards[0].querySelector<HTMLElement>('[data-spine]')!;
+      spine = upright ? first.offsetHeight : first.offsetWidth;
       // Every board slides the same distance: the rail minus all the spines.
       travel = Math.max(1, rail.clientWidth - BOARDS.length * spine);
       render();
@@ -253,29 +273,33 @@ export default function BoardRail() {
       if (drag || e.button !== 0) return;
       const spineEl = (e.target as Element).closest<HTMLElement>('[data-spine]');
       // A mouse drags by the spine only, so text stays selectable. Touch can
-      // swipe from anywhere on a board.
-      if (!spineEl && (e.pointerType === 'mouse' || !(e.target as Element).closest('[data-scroller]'))) return;
+      // swipe from anywhere on a board. Not on a phone: there a finger on the board
+      // scrolls it, and the swipe past its end is read when the finger lifts.
+      if (!spineEl && (e.pointerType === 'mouse' || upright || !(e.target as Element).closest('[data-scroller]'))) return;
       cancelTimers();
       suppressClick = false;
       const board = spineEl ? Number(spineEl.dataset.spine) : null;
       drag = {
         id: e.pointerId, board, from: board === null ? 0 : open[board].v,
         startX: e.clientX, startY: e.clientY, moving: false,
-        lastX: e.clientX, lastT: e.timeStamp, velocity: 0,
+        last: upright ? e.clientY : e.clientX, lastT: e.timeStamp, velocity: 0,
       };
     }
 
     function onPointerMove(e: PointerEvent) {
       if (!drag || e.pointerId !== drag.id) return;
-      const dx = e.clientX - drag.startX;
+      // The way the boards move: across, or up and down on a phone
+      const dx = upright ? e.clientY - drag.startY : e.clientX - drag.startX;
+      const off = upright ? e.clientX - drag.startX : e.clientY - drag.startY;
 
       if (!drag.moving) {
-        if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(e.clientY - drag.startY)) return;
+        if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(off)) return;
         // A swipe left takes hold of the next board; right, the current one.
         if (drag.board === null) drag.board = dx < 0 ? current + 1 : current;
         if (drag.board < 1 || drag.board > LAST) { drag = null; return; }
         drag.from = open[drag.board].v;
         drag.startX = e.clientX; // restart from here, so there is no 6px jump
+        drag.startY = e.clientY;
         drag.moving = true;
         suppressClick = true;
         gsap.killTweensOf(open);
@@ -288,7 +312,7 @@ export default function BoardRail() {
       }
 
       const held = drag.board!;
-      const value = clamp01(drag.from - dx / travel); // 1:1 with the pointer
+      const value = clamp01(drag.from - dx / reach(held)); // 1:1 with the pointer
       // Boards between the current one and the one you hold travel with it, the
       // way stacked sliding boards would.
       const [lo, hi] = held > current ? [current + 1, held] : [held, current];
@@ -296,8 +320,9 @@ export default function BoardRail() {
       render();
 
       const dt = Math.max(1, e.timeStamp - drag.lastT);
-      drag.velocity = 0.6 * ((e.clientX - drag.lastX) / dt) + 0.4 * drag.velocity;
-      drag.lastX = e.clientX;
+      const at = upright ? e.clientY : e.clientX;
+      drag.velocity = 0.6 * ((at - drag.last) / dt) + 0.4 * drag.velocity;
+      drag.last = at;
       drag.lastT = e.timeStamp;
     }
 
@@ -358,6 +383,7 @@ export default function BoardRail() {
 
     const resize = new ResizeObserver(measure);
     resize.observe(rail);
+    phone.addEventListener('change', measure);
     measure();
     armIdleNudge();
 
@@ -377,6 +403,7 @@ export default function BoardRail() {
       release?.kill();
       gsap.killTweensOf(open);
       resize.disconnect();
+      phone.removeEventListener('change', measure);
       scrollers.forEach((el, i) => el.removeEventListener('scroll', scrollHandlers[i]));
       rail.removeEventListener('wheel', onWheel);
       rail.removeEventListener('pointerdown', onPointerDown);
@@ -404,8 +431,8 @@ export default function BoardRail() {
           className={`${s.board} ${s[id]}`}
           aria-label={labelFor[id]}
           data-next={i === active + 1 || undefined}
-          // Correct position before JavaScript runs, so nothing jumps on load.
-          style={{ zIndex: i, transform: i === 0 ? undefined : `translateX(calc(100vw - ${BOARDS.length - i} * var(--spine)))` }}
+          // --i is the board's place in the stack: rail.module.css puts it where it waits before JavaScript runs
+          style={{ zIndex: i, '--i': i } as CSSProperties}
         >
           <button type="button" data-spine={i} className={s.spine} aria-current={active === i ? 'true' : undefined}>
             <span className={s.spineLabel}>{labelFor[id]}</span>
@@ -423,9 +450,9 @@ export default function BoardRail() {
         className={s.hint}
         data-show={hint && active < LAST}
         role="status"
-        style={{ right: `calc(${LAST - active} * var(--spine) + 20px)` }}
+        style={{ '--ahead': LAST - active } as CSSProperties}
       >
-        {hint && active < LAST ? `Drag ${labelFor[BOARDS[active + 1]]} across` : ''}
+        {hint && active < LAST ? (tall ? `Pull ${labelFor[BOARDS[active + 1]]} up` : `Drag ${labelFor[BOARDS[active + 1]]} across`) : ''}
       </p>
 
       <fieldset className={s.modes}>

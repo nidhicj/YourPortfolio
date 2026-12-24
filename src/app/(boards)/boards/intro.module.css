@@ -145,4 +145,31 @@
   .years { position: static; width: auto; height: auto; clip-path: none; font-variant-numeric: tabular-nums; }
   .kit { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-@media (max-width: 640px) { .stage { margin: -32px -18px -72px; } }
+/* A phone: three parts, each as tall as the room the board has (--room, rail.module.css), so each
+   comes with one swipe: the name and the words about me; the ranks, the line they say and the
+   work; then expertise and the journey. A part with more in it than the room holds is scrolled. */
+@media (max-width: 640px) {
+  .stage { margin: -32px -18px -72px; }
+  .text { padding: 0; }
+  .words, .mid, .side { min-height: var(--room); padding: 24px 22px 28px; scroll-snap-align: start; }
+  .words { display: flex; flex-direction: column; order: 1; }
+  .mid { margin-top: 0; }
+  .room { flex: 1; height: auto; min-height: 220px; }
+  .says { margin-top: 12px; }
+  /* The work, one name to a row: a row is tall enough for a finger */
+  .drift { display: grid; gap: 0; border-top: 1px solid var(--line); }
+  .row { display: flex; align-items: center; min-height: 44px; border-bottom: 1px solid var(--line); border-radius: 0; text-align: left; }
+  .row::after { content: '\2192'; margin-left: auto; color: var(--soft); }
+  .row b { text-decoration: none; }
+  .cta { height: 44px; }
+  .side { display: flex; flex-direction: column; row-gap: 28px; border-top: 0; }
+  .side section:last-child { order: -1; } /* expertise, then the journey */
+  /* Expertise, a group to a line, so that it and the journey share one screen */
+  .kit { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .kit > div { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); column-gap: 12px; align-items: baseline; padding: 9px 0; }
+  .kit dd { display: flex; flex-wrap: wrap; gap: 0 6px; margin: 0; }
+  .kit dd span { white-space: nowrap; }
+  .kit dd span:not(:last-child)::after { content: '·'; margin-left: 6px; color: var(--soft); }
+  /* The present role is a row like the others here, not a block of the scale */
+  .span[data-now] { width: auto; color: var(--soft); font-weight: 400; }
+}

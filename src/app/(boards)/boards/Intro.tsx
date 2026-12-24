@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useCallback, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
 import { ACTS, autodocSteps } from '../crew/acts';
 import { clamp, RANKS, type Place } from '../crew/Crew';
 import { useCrew } from '../crew/useCrew';
@@ -18,6 +18,14 @@ import s from './intro.module.css';
 const LISTED = ['health-coach', 'lumen', 'autodoc', 'research', 'checkin', 'mapper'];
 
 const HELLO = 'Move closer. They are small, and they work for me.';
+// A finger cannot move closer without touching: where nothing hovers, the line asks for a tap
+const HELLO_TOUCH = 'Tap them. They are small, and they work for me.';
+const NO_HOVER = '(hover: none)';
+const onHover = (changed: () => void) => {
+  const m = window.matchMedia(NO_HOVER);
+  m.addEventListener('change', changed);
+  return () => m.removeEventListener('change', changed);
+};
 // By the project's folder name in content/work/. A project without a line here
 // says the `says:` line of its project.md, or failing that what it does.
 const SAYS: Partial<Record<string, () => ReactNode>> = {
@@ -55,7 +63,8 @@ export function Intro() {
   const all = useProjects();
   const projects = useMemo(() => LISTED.flatMap(id => all.find(p => p.id === id) ?? []), [all]);
   const [live, setLive] = useState<string | null>(null);
-  const [says, setSays] = useState<ReactNode>(HELLO);
+  const [says, setSays] = useState<ReactNode>(null); // null: the crew is at rest and says hello
+  const touch = useSyncExternalStore(onHover, () => window.matchMedia(NO_HOVER).matches, () => false);
   const tapped = useRef<string | null>(null);
 
   // The ranks stand in the room kept for them (.room in intro.module.css): beside
@@ -86,7 +95,7 @@ export function Intro() {
   function rest() {
     crew.current?.set(null);
     setLive(null);
-    setSays(HELLO);
+    setSays(null);
   }
 
   // One row of the work list. Pointing at it or tabbing to it sets the crew to
@@ -139,7 +148,7 @@ export function Intro() {
           <div className={s.mid}>
             {/* Empty: the ranks are drawn here, on the canvas behind */}
             <div ref={room} className={s.room} />
-            <p className={s.says} role="status">{says}</p>
+            <p className={s.says} role="status">{says ?? (touch ? HELLO_TOUCH : HELLO)}</p>
             <div className={s.work}>
               <div className={s.tuck} data-live={live ? true : undefined}>
                 <div className={s.drift}>

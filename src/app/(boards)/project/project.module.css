@@ -108,3 +108,10 @@
   .facts { grid-template-columns: 1fr 1fr; }
   .facts > div:nth-child(3) { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--line); }
 }
+/* A phone: what is pressed is tall enough for a finger */
+@media (max-width: 640px) {
+  .page .back { min-height: 44px; }
+  .toggle button { min-height: 38px; padding-inline: 16px; }
+  .page .names > li > button { min-height: 40px; padding-inline: 14px; }
+  .page .btn, .foot :is(a, button), .head a { display: inline-flex; align-items: center; min-height: 44px; }
+}

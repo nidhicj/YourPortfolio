@@ -48,6 +48,21 @@
   .cell:last-child:nth-child(odd) { grid-column: span 2; }
   .label { white-space: normal; } /* narrow cards: a long name or line takes a second line and is not cut */
 }
-/* On a phone a window needs the whole width to be read */
-@media (max-width: 560px) { .wall { --cols: 1; } .cell:last-child:nth-child(odd) { grid-column: auto; } }
+/* A phone: the cells lie one above the other, four to a screen: the picture on the left, the name and
+   the line beside it. Every fourth cell is where a swipe comes to rest. --room is the height the board
+   has (rail.module.css); 78px of it is the heading over the first four. */
+@media (max-width: 640px) {
+  .work { margin-top: -14px; }
+  .work h2 { scroll-snap-align: start; scroll-margin-top: 18px; } /* the top is a place to rest too */
+  .wall { --cols: 1; --gap: 10px; grid-auto-rows: calc((var(--room) - 78px - 3 * var(--gap)) / 4); margin-top: 16px; }
+  .cell { flex-direction: row; align-items: center; gap: 12px; padding: 8px; scroll-margin-top: 10px; }
+  .cell:nth-child(4n + 5) { scroll-snap-align: start; }
+  .cell:last-child:nth-child(odd) { grid-column: auto; }
+  .cell:active { border-color: var(--soft); }
+  .art { flex: none; align-self: stretch; aspect-ratio: 4 / 3; }
+  .pic, .cell:last-child .pic { width: 100%; height: 100%; aspect-ratio: auto; }
+  .label { flex: 1; min-width: 0; padding: 0; }
+  .label span { -webkit-line-clamp: 3; min-height: 0; }
+  .count { top: 14px; right: auto; left: 14px; font-size: 12px; }
+}
 @media (prefers-reduced-motion: reduce) { .cell { transition: none; } }

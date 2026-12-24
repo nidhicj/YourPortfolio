@@ -50,5 +50,10 @@
   .links li:not(.mail) a { padding-inline: 4px; }
   .links a[target]::after { content: none; } /* no room for the arrow beside the word */
 }
-@media (max-width: 640px) { .stage { min-height: 640px; margin: -32px -18px -72px; } }
+/* A phone: the board is one screen, as tall as the room it has (--room, rail.module.css) */
+@media (max-width: 640px) {
+  .stage { min-height: max(540px, var(--room)); margin: -32px -18px -72px; }
+  .links a { padding-block: 12px; }
+  .go { min-height: 44px; }
+}
 @media (prefers-reduced-motion: reduce) { .note, .tell, .go, .links li, .links a, .links button { transition: none; } }

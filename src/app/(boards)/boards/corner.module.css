@@ -52,7 +52,11 @@
   .corner { margin: -32px -18px -72px; padding: 32px 18px 72px; }
   .thumper { top: 8px; right: 12px; width: 40px; height: 86px; }
   .head { padding-right: 48px; }
-  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 22px; }
+  /* Six rows fill the room the board has (--room, rail.module.css), and a block is two or four
+     rows tall, so a swipe comes to rest with whole blocks in sight */
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: calc((var(--room) - 72px) / 6); gap: 12px; margin-top: 22px; }
+  .block { scroll-snap-align: start; scroll-margin-top: 12px; }
+  .head { scroll-snap-align: start; scroll-margin-top: 32px; } /* the top is a place to rest too */
   .block[data-size='wide'], .block[data-size='big'] { grid-column: span 2; grid-row: span 2; }
   .block[data-size='tall'] { grid-column: span 2; grid-row: span 4; }
   .block[data-size='mid'], .block[data-size='small'] { grid-column: span 1; grid-row: span 2; }

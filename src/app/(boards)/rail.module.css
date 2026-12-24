@@ -41,7 +41,10 @@ html[data-theme='dark'] .stage { color-scheme: dark; }
   background: var(--wall, var(--bg));
   color: var(--fg);
   will-change: transform;
+  /* Where a board waits before JavaScript runs, so nothing jumps on load. BoardRail.tsx writes the transform from then on. */
+  transform: translateX(calc(100vw - (var(--count) - var(--i)) * var(--spine)));
 }
+.board:first-child { transform: none; }
 /* A light shadow is enough to say that one board sits above the last */
 .board + .board { box-shadow: -10px 0 30px rgb(var(--shadow) / 0.07), -1px 0 0 var(--line); }
 
@@ -102,6 +105,7 @@ html[data-theme='dark'] .stage { color-scheme: dark; }
 .hint {
   position: absolute;
   z-index: 10;
+  right: calc(var(--ahead) * var(--spine) + 20px); /* clear of the spines still waiting */
   bottom: 24px; /* level with the grips */
   margin: 0;
   padding: 4px 12px;
@@ -144,5 +148,33 @@ html[data-theme='dark'] .stage { color-scheme: dark; }
    so the boards can be judged as visitors will see them. Delete this rule to get it back. */
 .modes { display: none; }
 
-@media (max-width: 640px) { .stage { --text: 16px; } .rail { --spine: 30px; } .theme { right: 2px; top: 20px; width: 26px; height: 26px; border-radius: 6px; } .inner { padding: 32px 18px 72px; } }
+/* A phone: the rail is turned a quarter. A spine lies flat as a bar along the top of its board, the
+   boards still to come wait as a stack of bars at the bottom, and a board comes up over the one
+   before it. A board that has been passed is covered whole. BoardRail.tsx moves them on the other
+   axis below this width. --room is the height a board has to show itself in: its parts are that tall. */
+@media (max-width: 640px) {
+  .stage { --text: 16px; }
+  .rail { --spine: 40px; overflow: clip; } /* clip: the boards waiting below must never be scrolled into sight, by a focus or anything else */
+  .board {
+    --room: calc(100dvh - (var(--count) - var(--i)) * var(--spine));
+    inset: 0 0 auto;
+    width: 100%;
+    height: 100%;
+    flex-direction: column;
+    padding-bottom: calc((var(--count) - 1 - var(--i)) * var(--spine)); /* under the bars that wait below it */
+    transform: translateY(calc(100dvh - (var(--count) - var(--i)) * var(--spine)));
+  }
+  .board + .board { box-shadow: 0 -10px 30px rgb(var(--shadow) / 0.07), 0 -1px 0 var(--line); }
+  .spine { justify-content: flex-start; gap: 10px; padding: 0 18px; cursor: pointer; }
+  .spineLabel { writing-mode: horizontal-tb; transform: none; }
+  .grip { position: static; width: 28px; height: 6px; margin-left: auto; border-inline: 0; border-block: 1px solid currentColor; }
+  .spine[aria-current] .grip { display: none; } /* the theme switch stands there */
+  .scroller { scroll-snap-type: y proximity; scrollbar-width: none; }
+  .scroller::-webkit-scrollbar { display: none; }
+  .inner { padding: 32px 18px 72px; }
+  .hint { right: 16px; bottom: calc(var(--ahead) * var(--spine) + 12px); }
+  /* On the open board's bar. Over a project page it keeps to the line of the Back button. */
+  .theme { right: 12px; top: 8px; width: 28px; height: 28px; border-radius: 6px; }
+  .stage[data-covered] .theme { right: 6px; top: 20px; }
+}
 @media (prefers-reduced-motion: reduce) { .hint, .grip, .spine, .theme { transition: none; } }

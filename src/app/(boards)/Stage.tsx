@@ -47,7 +47,7 @@ export function Stage({ rail, children }: { rail: ReactNode; children: ReactNode
 
   return (
     <GoContext.Provider value={go}>
-      <div className={s.stage}>
+      <div className={s.stage} data-covered={covered || undefined}>
         <div data-rail inert={covered}>{rail}</div>
         {children}
         <ThemeToggle />
