@@ -175,6 +175,55 @@ const mapper: Act = {
   },
 };
 
+// The health coach's notes: six agents step out beside Nidhi, three on each side,
+// each holding up a note it has drafted. She is the coach here: nothing goes
+// green until she has read it, one note at a time, the nearest first.
+const DRAFTS = 6;
+const READ = 1.7; // when the reading begins
+const EACH = 0.5; // how long one note takes
+const readAt = (i: number) => READ + i * EACH;
+function note(g: CanvasRenderingContext2D, x: number, y: number, w: number, read: boolean) {
+  const h = w * 1.25;
+  g.fillStyle = read ? PAL.live : PAL.soft;
+  g.beginPath();
+  g.roundRect(x - w / 2, y - h / 2, w, h, w * 0.12);
+  g.fill();
+  g.strokeStyle = PAL.on;
+  g.lineWidth = Math.max(1.2, w * 0.09);
+  g.lineCap = g.lineJoin = 'round';
+  g.beginPath();
+  if (read) { // a tick
+    g.moveTo(x - w * 0.24, y);
+    g.lineTo(x - w * 0.04, y + h * 0.17);
+    g.lineTo(x + w * 0.27, y - h * 0.19);
+  } else { // three lines of writing, the last one short
+    for (const k of [-0.22, 0, 0.22]) {
+      g.moveTo(x - w * 0.28, y + h * k);
+      g.lineTo(x + w * (k > 0.1 ? 0.04 : 0.28), y + h * k);
+    }
+  }
+  g.stroke();
+}
+const coach: Act = {
+  worker(i, t, T, crew) {
+    if (i >= DRAFTS) return false;
+    const F = crew.field!;
+    T.x = F.cx + (i % 2 ? 1 : -1) * (36 + (i >> 1) * 27) * F.s;
+    T.y = F.me[1] + 3 * F.s;
+    T.r = Math.max(4.4, 6 * F.s); T.c = t > readAt(i) ? 1 : 0; T.k = 0.08; T.free = true;
+    return true;
+  },
+  over(g, t, crew) {
+    const s = crew.field!.s;
+    for (let i = 0; i < DRAFTS; i++) {
+      const d = crew.workers[i];
+      if (!d || t < 0.8 + i * 0.12) continue; // a note comes up once its agent is nearly there
+      const since = t - readAt(i);
+      note(g, d.x, d.y - d.r * 2.9 - clamp(since / 0.4, 0, 1) * 5 * s, Math.max(11, 15 * s), since > 0);
+    }
+  },
+};
+
 // On the Work wall the row visits the tile being pointed at: they walk over,
 // stand along its top edge, and the one in the middle turns green once it is there.
 // With no tile to visit they walk back to their row. These are for a crew that stands in a row.
@@ -214,6 +263,6 @@ export function visit(canvas: HTMLCanvasElement, wall: HTMLElement): VisitAct {
 }
 
 // By the project's folder name in content/work/. A project without an act leaves the crew standing in their ranks.
-export const ACTS: Partial<Record<string, Act>> = { lumen, autodoc, research, checkin, mapper };
+export const ACTS: Partial<Record<string, Act>> = { 'health-coach': coach, lumen, autodoc, research, checkin, mapper };
 /** What AutoDoc wrote about your pointer, ready once the act has begun. */
 export const autodocSteps = () => autodoc.steps;

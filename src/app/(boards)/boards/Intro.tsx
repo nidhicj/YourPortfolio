@@ -8,8 +8,14 @@ import { useGo } from '../Stage';
 import { ABOUT, JOURNEY, SKILLS } from './about';
 import { BOARD, openBoard } from './open';
 import { useProjects } from './projectList';
-import { heldBy, pageOf, type Project } from './projects';
+import { pageOf, type Project } from './projects';
 import s from './intro.module.css';
+
+// LOCKED by Nidhi on 2026-12-23: the work list on this board is these six, in
+// this order, each with a crew act (crew/acts.ts). A new folder in content/work/
+// does not add a row. Do not add, remove or reorder one unless Nidhi asks for
+// that row by name.
+const LISTED = ['health-coach', 'lumen', 'autodoc', 'research', 'checkin', 'mapper'];
 
 const HELLO = 'Move closer. They are small, and they work for me.';
 // By the project's folder name in content/work/. A project without a line here
@@ -46,9 +52,8 @@ export function Intro() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const room = useRef<HTMLDivElement>(null);
   const go = useGo();
-  // Every project has a row here. A collection is only a tile on the wall, so it has none.
   const all = useProjects();
-  const projects = useMemo(() => all.filter(p => !heldBy(all, p.id).length), [all]);
+  const projects = useMemo(() => LISTED.flatMap(id => all.find(p => p.id === id) ?? []), [all]);
   const [live, setLive] = useState<string | null>(null);
   const [says, setSays] = useState<ReactNode>(HELLO);
   const tapped = useRef<string | null>(null);
