@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { envelope, LIVE, type Act, type Place, type Point } from '../crew/Crew';
+import { envelope, PAL, type Act, type Place, type Point } from '../crew/Crew';
 import { useCrew } from '../crew/useCrew';
 import { email, href } from './contactLinks';
 import { LETTER, type Draft } from './open';
@@ -127,7 +127,7 @@ export function Contact() {
           const v = Math.min(2.1, far * 0.05) * (near / CARRIERS);
           state.env = [x + dx / far * v, y + dy / far * v];
         }
-        envelope(g, state.env[0], state.env[1] + (state.held ? 0 : Math.sin(t * 10) * 1.2), 76, LIVE, state.held ? -0.08 : Math.sin(t * 5) * 0.04);
+        envelope(g, state.env[0], state.env[1] + (state.held ? 0 : Math.sin(t * 10) * 1.2), 76, PAL.live, state.held ? -0.08 : Math.sin(t * 5) * 0.04);
       },
     };
     c.set(job);

@@ -4,7 +4,7 @@
 .claims, .week { display: flex; flex-direction: column; gap: 20px; height: 100%; padding: 28px; }
 .grid { flex: 1; min-height: 0; display: grid; grid-template: repeat(2, minmax(0, 1fr)) / repeat(7, minmax(0, 1fr)); gap: 8px; }
 .claim { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 12px 10px; border-radius: 4px; background: var(--wall-2); }
-.claim i { height: 3px; border-radius: 2px; background: #bcc6c1; }
+.claim i { height: 3px; border-radius: 2px; background: var(--faint); }
 .claim i:nth-child(2) { width: 82%; }
 .claim i:nth-child(3) { width: 56%; }
 .claims svg { fill: none; stroke: var(--soft); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }

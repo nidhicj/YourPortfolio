@@ -111,7 +111,7 @@ export function ProjectPage({ project, next, held }: { project: Project; next: P
           {collection && <p className={s.crumb}>{project.name}</p>}
           <h1>{p.name}</h1>
           <p className={s.does}>{p.does}.</p>
-          <div className={s.media} style={{ '--ground': p.ground } as CSSProperties}><Media p={p} /></div>
+          <div className={s.media} data-light style={{ '--ground': p.ground } as CSSProperties}><Media p={p} /></div>
 
           <dl className={s.facts}>
             {facts.map(([label, value]) => (

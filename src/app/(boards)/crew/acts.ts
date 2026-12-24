@@ -1,7 +1,7 @@
 // Each project does its own job in the ranks while its row is pointed at.
 // These are for a crew that stands in ranks (the Intro); none needs the portrait.
 
-import { clamp, envelope, LIVE, tag, type Act, type Crew, type Point } from './Crew';
+import { clamp, envelope, PAL, tag, type Act, type Crew, type Point } from './Crew';
 
 // Lumen answers with its sources: some agents leave the ranks and line up as an
 // answer of three lines, and each line ends in the number of the agent it came from.
@@ -67,7 +67,7 @@ const autodoc: AutodocAct = {
     const n = p.length;
     if (n < 8) return;
     const end = Math.min(n - 1, t * 0.55 * (n - 1));
-    g.strokeStyle = '#b9cfc6';
+    g.strokeStyle = PAL.trail;
     g.lineWidth = 2;
     g.setLineDash([2, 6]);
     g.lineCap = 'round';
@@ -141,7 +141,7 @@ const checkin: Act = {
     for (let e = 0; e < 4; e++) {
       const p = team(e, t, crew);
       if (p.v < 0.04) continue;
-      envelope(g, crew.field!.cx + (p.out ? -7 : 7) * p.k, p.y - 17 * p.k + Math.sin(t * 9 + e), 24 * p.k, p.out ? '#59645f' : LIVE, Math.sin(t * 6 + e) * 0.05);
+      envelope(g, crew.field!.cx + (p.out ? -7 : 7) * p.k, p.y - 17 * p.k + Math.sin(t * 9 + e), 24 * p.k, p.out ? PAL.soft : PAL.live, Math.sin(t * 6 + e) * 0.05);
     }
   },
 };
@@ -165,7 +165,7 @@ const mapper: Act = {
     const c = corner(t, crew);
     const foot = F.front + 24 * s;
     const top = F.top - 14 * s;
-    g.strokeStyle = '#b4c2bb';
+    g.strokeStyle = PAL.rule;
     g.lineWidth = 1.4;
     g.beginPath();
     g.moveTo(c, top); g.lineTo(c, foot);

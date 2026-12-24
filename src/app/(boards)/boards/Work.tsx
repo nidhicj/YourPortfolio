@@ -75,7 +75,7 @@ export function Work() {
             onBlur={() => setOpen(x => (x === p.id ? undefined : x))}
             onClick={e => go(projectHref(p.id), e.currentTarget)}
           >
-            <span className={s.art} aria-hidden><Art p={p} held={held} /></span>
+            <span className={s.art} data-light aria-hidden><Art p={p} held={held} /></span>
             {/* A collection says how many projects are behind its tile */}
             {held.length > 0 && (
               <span className={s.count}>

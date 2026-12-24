@@ -7,15 +7,15 @@
 .stage a { color: var(--live); text-underline-offset: 3px; }
 
 /* The letter. Sending it shrinks it to the size of the envelope the crew carries. */
-.note { position: absolute; left: max(56px, calc(50% - 560px)); top: 50%; width: min(25rem, calc(100% - 40px)); padding: 26px 28px 24px; border-radius: 4px; background: var(--paper); box-shadow: 0 1px 2px rgb(29 37 35 / 0.12), 0 16px 32px -12px rgb(29 37 35 / 0.2); transform: translateY(-53%); transition: transform 0.5s cubic-bezier(0.5, 0, 0.8, 0.4), opacity 0.2s 0.34s; }
+.note { position: absolute; left: max(56px, calc(50% - 560px)); top: 50%; width: min(25rem, calc(100% - 40px)); padding: 26px 28px 24px; border-radius: 4px; background: var(--paper); box-shadow: 0 1px 2px rgb(var(--shadow) / 0.12), 0 16px 32px -12px rgb(var(--shadow) / 0.2); transform: translateY(-53%); transition: transform 0.5s cubic-bezier(0.5, 0, 0.8, 0.4), opacity 0.2s 0.34s; }
 .note[data-gone] { transform: translateY(-53%) scale(0.16); opacity: 0; pointer-events: none; }
 .lines { font-size: var(--text-l); line-height: 1.75; }
 .pick { padding: 1px 8px; border-radius: 4px; background: var(--live-tint); color: var(--live); font-weight: 500; }
-.pick:hover { background: #c5dcd3; }
-.note input { display: block; width: 100%; padding: 2px 0; border: 0; border-bottom: 2px solid #a9c3b8; border-radius: 0; background: none; color: inherit; font: inherit; }
+.pick:hover { background: var(--live-tint-2); }
+.note input { display: block; width: 100%; padding: 2px 0; border: 0; border-bottom: 2px solid var(--rule); border-radius: 0; background: none; color: inherit; font: inherit; }
 .note input::placeholder { color: var(--soft); opacity: 0.75; }
 .note input:focus { outline: 0; border-color: var(--live); }
-.go { margin-top: 20px; padding: 9px 16px; border-radius: 7px; background: var(--ink); color: #fff; font-weight: 500; transition: background-color 0.2s; }
+.go { margin-top: 20px; padding: 9px 16px; border-radius: 7px; background: var(--ink); color: var(--paper); font-weight: 500; transition: background-color 0.2s; }
 .go:hover { background: var(--live); }
 
 .tell { position: absolute; left: max(56px, calc(50% - 560px)); top: 30%; width: 23rem; max-width: calc(100% - 40px); opacity: 0; transition: opacity 0.4s; pointer-events: none; }

@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { channels, PALETTE } from '../palette';
+import { onTheme, theme } from '../theme';
 import { useCovered } from './useCovered';
 import s from './corner.module.css';
 
@@ -17,7 +19,7 @@ const WIDTH = 78;     // px, how broad the swell is
 const WAVE = 44;      // px from one crest in it to the next
 const PUSH = 9;       // px a grain is moved at the strongest point
 const GAP = 9;        // px between grains
-const GRAIN = '89, 100, 95'; // --soft
+const GRAIN = { light: channels(PALETTE.light.soft), dark: channels(PALETTE.dark.soft) }; // --soft, in each theme
 
 // How high the hammer is, 0 to 1, at a point of the beat (0 is the blow).
 function lift(p: number) {
@@ -47,7 +49,7 @@ export function Thumper() {
     const draw = (now: number) => {
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       g.clearRect(0, 0, w, h);
-      g.fillStyle = `rgba(${GRAIN}, 0.5)`;
+      g.fillStyle = `rgba(${GRAIN[theme()]}, 0.5)`;
       g.beginPath();
       const fronts = blows.current.map(born => (now - born) / 1000 * SPEED);
       for (let i = 0; i < sand.length; i += 6) {
@@ -103,6 +105,7 @@ export function Thumper() {
     const resize = new ResizeObserver(size);
     resize.observe(cv);
     size();
+    const untheme = onTheme(() => { if (!frame) draw(performance.now()); }); // a field at rest is drawn once, so it is drawn again in the new colour
 
     btn.style.setProperty('--lift', on ? '1' : '0'); // at rest and running the hammer is up; switched off it sits down
     if (!covered && !still.matches) {
@@ -129,6 +132,7 @@ export function Thumper() {
     return () => {
       cancelAnimationFrame(frame);
       resize.disconnect();
+      untheme();
     };
   }, [on, covered]);
 

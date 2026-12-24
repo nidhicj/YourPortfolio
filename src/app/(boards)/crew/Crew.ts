@@ -3,10 +3,16 @@
 // small figure of Nidhi (Intro). Ported from archives/sketch-2026-12-17/v3/crew.js
 // and archives/sketch-2026-12-18-intro/army.html.
 
-export const INK = '#26302d';
-export const LIVE = '#1f6256';
-export const FAINT = '#9fb0a8';
-const COLOURS = [INK, LIVE, FAINT];
+import { tones } from '../palette';
+import { onTheme, theme } from '../theme';
+
+/** The colours to draw with now, from palette.ts. Kept in step with the theme by every crew that is on the page. */
+export const PAL = { ...tones('light') };
+let COLOURS = [PAL.ink, PAL.live, PAL.faint];
+function retone() {
+  Object.assign(PAL, tones(theme()));
+  COLOURS = [PAL.ink, PAL.live, PAL.faint];
+}
 export const TAU = Math.PI * 2;
 export const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -111,6 +117,9 @@ export class Crew {
     const leave = () => { this.ptr = null; };
     const up = (e: PointerEvent) => { if (e.pointerType === 'touch') this.ptr = null; }; // a finger does not hover
     const build = () => this.build();
+    // On a dark wall the portrait is built the other way round, so a change of theme builds it again
+    retone();
+    const untheme = onTheme(() => { retone(); build(); });
     host.addEventListener('pointermove', move);
     host.addEventListener('pointerleave', leave);
     host.addEventListener('pointerup', up);
@@ -125,6 +134,7 @@ export class Crew {
       host.removeEventListener('pointerup', up);
       img?.removeEventListener('load', build);
       resize.disconnect();
+      untheme();
     };
   }
 
@@ -212,6 +222,7 @@ export class Crew {
     const soft = pixels(16 * P.s); // the difference between the two keeps edges crisp
     const light = (p: Uint8ClampedArray, k: number) => (0.3 * p[k] + 0.59 * p[k + 1] + 0.11 * p[k + 2]) / 255;
     const gap = P.s < 0.8 ? 3.7 : 4.6;
+    const dark = theme() === 'dark';
 
     const homes: Home[] = [];
     for (let j = 0, row = 0; j < h; j += gap, row++) {
@@ -220,8 +231,10 @@ export class Crew {
         if (raw[k + 3] < 120) continue; // outside the cut-out
         const l = light(sharp, k);
         const edge = l - light(soft, k);
-        const tone = clamp((l < 0.3 ? 0.62 - l * 0.9 : 0.92 - l) - edge * 1.5, 0, 1);
-        const r = (0.42 + 1.95 * tone) * gap / 4.6;
+        // Light agents on a dark wall: the big ones go in the light parts instead
+        const d = dark ? 1 - l : l;
+        const tone = clamp((d < 0.3 ? 0.62 - d * 0.9 : 0.92 - d) - (dark ? -edge : edge) * 1.5, 0, 1);
+        const r = ((dark ? 0.56 : 0.42) + 1.95 * tone) * gap / 4.6; // on a dark wall the smallest are kept, or the dark clothes would leave no outline
         if (r > 0.5) homes.push({ hx: P.x + i, hy: P.y + j, r0: r });
       }
     }
@@ -355,17 +368,17 @@ export class Crew {
       const y = d.y - r * 0.14 + Math.sin(a) * r * 0.12;
       g.beginPath();
       if (shut) {
-        g.strokeStyle = '#fff';
+        g.strokeStyle = PAL.eye;
         g.lineWidth = Math.max(0.7, r * 0.14);
         g.moveTo(x - r * 0.2, y);
         g.lineTo(x + r * 0.2, y);
         g.stroke();
       } else {
-        g.fillStyle = '#fff';
+        g.fillStyle = PAL.eye;
         g.arc(x, y, r * 0.31, 0, TAU);
         g.fill();
         g.beginPath();
-        g.fillStyle = '#111';
+        g.fillStyle = PAL.pupil;
         g.arc(x + Math.cos(a) * r * 0.12, y + Math.sin(a) * r * 0.12, r * 0.16, 0, TAU);
         g.fill();
       }
@@ -379,7 +392,7 @@ export class Crew {
     const u = Math.max(0.8, F.s);
     const [x, y] = F.me;
     const bob = this.still.matches ? 0 : Math.sin(now * 1.6) * 0.6;
-    g.fillStyle = LIVE;
+    g.fillStyle = PAL.live;
     g.beginPath(); // dress
     g.moveTo(x - 2.6 * u, y - 6 * u);
     g.lineTo(x + 2.6 * u, y - 6 * u);
@@ -387,15 +400,15 @@ export class Crew {
     g.lineTo(x - 6.5 * u, y + 11 * u);
     g.closePath();
     g.fill();
-    g.fillStyle = '#143f38';
+    g.fillStyle = PAL.hair;
     g.beginPath(); // hair
     g.roundRect(x - 5.6 * u, y - 16.5 * u + bob, 11.2 * u, 15 * u, [5.6 * u, 5.6 * u, 2.5 * u, 2.5 * u]);
     g.fill();
-    g.fillStyle = '#f3ebe4';
+    g.fillStyle = PAL.face;
     g.beginPath(); // face
     g.arc(x, y - 10.4 * u + bob, 3.5 * u, 0, TAU);
     g.fill();
-    g.strokeStyle = LIVE;
+    g.strokeStyle = PAL.live;
     g.lineWidth = 1.6 * u;
     g.lineCap = 'round';
     g.beginPath(); // legs
@@ -429,11 +442,11 @@ export class Crew {
 
 /** A numbered marker, like a citation. */
 export function tag(g: CanvasRenderingContext2D, crew: Crew, x: number, y: number, n: number, r = 11) {
-  g.fillStyle = LIVE;
+  g.fillStyle = PAL.live;
   g.beginPath();
   g.arc(x, y, r, 0, TAU);
   g.fill();
-  g.fillStyle = '#fff';
+  g.fillStyle = PAL.on;
   g.font = r === 11 ? crew.font : crew.font.replace('13px', `${Math.round(r + 2)}px`);
   g.textAlign = 'center';
   g.textBaseline = 'middle';
@@ -449,7 +462,7 @@ export function envelope(g: CanvasRenderingContext2D, x: number, y: number, w: n
   g.beginPath();
   g.roundRect(-w / 2, -h / 2, w, h, w * 0.06);
   g.fill();
-  g.strokeStyle = '#fff';
+  g.strokeStyle = PAL.on;
   g.lineWidth = Math.max(1.4, w * 0.035);
   g.lineJoin = 'round';
   g.beginPath();

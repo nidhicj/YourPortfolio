@@ -3,6 +3,7 @@
 import { usePathname, useRouter } from 'next/navigation';
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import s from './rail.module.css';
+import { ThemeToggle } from './ThemeToggle';
 
 type Go = (href: string, from?: HTMLElement | null) => void;
 const GoContext = createContext<Go>(() => {});
@@ -49,6 +50,7 @@ export function Stage({ rail, children }: { rail: ReactNode; children: ReactNode
       <div className={s.stage}>
         <div data-rail inert={covered}>{rail}</div>
         {children}
+        <ThemeToggle />
       </div>
     </GoContext.Provider>
   );

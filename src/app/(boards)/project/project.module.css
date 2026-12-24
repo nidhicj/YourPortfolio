@@ -93,7 +93,7 @@
 
 @media (max-width: 860px) {
   .frame { grid-template-columns: minmax(0, 1fr); padding: 20px 20px 56px; }
-  .rail { position: static; display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+  .rail { position: static; display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; padding-right: 36px; } /* the room on the right is for the theme switch (rail.module.css), which sits in that corner */
   .index { display: none; }
   /* On a narrow page a collection's projects are a row of buttons under the back link */
   .rail:has(.names) { flex-wrap: wrap; gap: 12px; }

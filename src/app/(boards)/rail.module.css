@@ -3,17 +3,9 @@
 
 /* The stage holds the rail and, above it, a project page when one is open.
    The colours and sizes live here so that both can use them. */
+/* The colours (--ink, --soft, --wall-1 to 4, --paper, --line, --live and the rest) are
+   not written here: both themes are in palette.ts, and layout.tsx puts them on the page. */
 .stage {
-  --ink: #1d2523;
-  --soft: #59645f;        /* everything that is not the point of the sentence */
-  --wall-1: #f8f9f8;
-  --wall-2: #f1f4f2;
-  --wall-3: #eaeeeb;
-  --wall-4: #e2e8e4;
-  --paper: #ffffff;
-  --line: #d5dcd8;
-  --live: #1f6256;
-  --live-tint: #d9e8e2;
   --text-s: 15px;
   --text: 17px;
   --text-l: 20px;
@@ -24,6 +16,7 @@
   line-height: 1.6;
   color: var(--ink);
 }
+html[data-theme='dark'] .stage { color-scheme: dark; }
 
 .rail {
   --spine: 52px;
@@ -50,7 +43,7 @@
   will-change: transform;
 }
 /* A light shadow is enough to say that one board sits above the last */
-.board + .board { box-shadow: -10px 0 30px rgb(29 37 35 / 0.07), -1px 0 0 var(--line); }
+.board + .board { box-shadow: -10px 0 30px rgb(var(--shadow) / 0.07), -1px 0 0 var(--line); }
 
 /* Each board is one small step darker than the one before it */
 .intro { --bg: var(--wall-1); }
@@ -104,7 +97,7 @@
 }
 .inner { position: relative; isolation: isolate; display: flex; min-height: 100%; padding: 72px 56px; }
 
-.shade { position: absolute; inset: 0; z-index: 1; background: rgb(29 37 35 / 0.3); opacity: 0; pointer-events: none; }
+.shade { position: absolute; inset: 0; z-index: 1; background: rgb(var(--shadow) / 0.3); opacity: 0; pointer-events: none; }
 
 .hint {
   position: absolute;
@@ -124,9 +117,32 @@
 }
 .hint[data-show='true'] { opacity: 1; transform: none; }
 
+/* The light and dark switch keeps to the top right corner, on every board and
+   over a project page alike. */
+.theme {
+  position: fixed;
+  z-index: 30;
+  right: 10px;
+  top: 18px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: var(--paper);
+  box-shadow: 0 0 0 1px var(--line);
+  color: var(--soft);
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.theme:hover { color: var(--ink); }
+.theme:focus-visible { outline: 2px solid var(--live); outline-offset: 2px; }
+
 /* PROTOTYPE: the switch that compares "keep scrolling" with "pulls itself" is off,
    so the boards can be judged as visitors will see them. Delete this rule to get it back. */
 .modes { display: none; }
 
-@media (max-width: 640px) { .stage { --text: 16px; } .rail { --spine: 30px; } .inner { padding: 32px 18px 72px; } }
-@media (prefers-reduced-motion: reduce) { .hint, .grip, .spine { transition: none; } }
+@media (max-width: 640px) { .stage { --text: 16px; } .rail { --spine: 30px; } .theme { right: 2px; top: 20px; width: 26px; height: 26px; border-radius: 6px; } .inner { padding: 32px 18px 72px; } }
+@media (prefers-reduced-motion: reduce) { .hint, .grip, .spine, .theme { transition: none; } }

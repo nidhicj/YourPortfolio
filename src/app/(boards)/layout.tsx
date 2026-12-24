@@ -5,6 +5,7 @@ import BoardRail from './BoardRail';
 import { PiecesProvider } from './boards/pieces';
 import { ProjectsProvider } from './boards/projectList';
 import { loadPieces } from './corner/load';
+import { PALETTE_CSS } from './palette';
 import { Stage } from './Stage';
 import { loadProjects } from './work/load';
 
@@ -22,6 +23,8 @@ export default function PrototypeLayout({ children }: { children: ReactNode }) {
   // The Corner board's pieces come from the files in content/corner/, the projects from the folders in content/work/
   return (
     <div className={ui.variable}>
+      {/* The colours of both themes, from palette.ts */}
+      <style dangerouslySetInnerHTML={{ __html: PALETTE_CSS }} />
       <ProjectsProvider projects={loadProjects()}>
         <PiecesProvider pieces={loadPieces()}><Stage rail={<BoardRail />}>{children}</Stage></PiecesProvider>
       </ProjectsProvider>
